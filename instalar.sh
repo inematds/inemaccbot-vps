@@ -5,7 +5,7 @@
 set -euo pipefail
 NODE=22.21.1 CODEX=0.172.0 CLAUDE=2.1.337 HEYGEN=v0.13.0 PW="1.57.0 1.64.0"
 REPOS=(inemaccbot promoavatar explicavideos refazvideo rtex r7ex eventosextremospub finviral saudeviral
-       advviral futviral contaviral inema-design yt-pubx yt-pub-x3 cardshorts)
+       advviral futviral contaviral inema-design yt-pubx yt-pub-x3 cardshorts content2video)
 erro() { echo "ERRO: $*" >&2; exit 1; }
 etapa() { printf '\n== %s\n' "$*"; }
 [ "$(id -u)" = 0 ] || erro 'rode com sudo.'
@@ -92,6 +92,9 @@ como ln -sfn "$R/libexec/claude" "$H/.local/bin/claude"
 if ! ls "$P"/biblioteca-sons/sfx/*.wav >/dev/null 2>&1; then
   como mkdir -p "$P/biblioteca-sons/sfx"; como "$F/venv/bin/python3" "$R/libexec/inema-efeitos" "$P/biblioteca-sons/sfx"
 fi
+# content2video: o vídeo de encerramento fica fora do git dele; sem o arquivo, o render falha no fim, com o roteiro já feito
+C="$P/content2video/output/content2video/inema-club-cta/renders"; como mkdir -p "$C"
+for a in inema-club-cta.mp4 inema-club-cta-16x9.mp4; do [ -s "$C/$a" ] || como cp "$R/recursos/content2video/$a" "$C/$a"; done
 ln -sfn "$R/inema" /usr/local/bin/inema-vps
 
 etapa '7/7 serviços'

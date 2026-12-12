@@ -400,7 +400,7 @@
 </div></div><header class="hero" id="top"><div class="wrap">
   <div class="h-top">
     <h1>
-      <span class="marcao"><span class="vigia">inemaccbot-vps</span> <span class="esp">5 comandos de video, sin Docker</span></span><span class="vh">: </span>
+      <span class="marcao"><span class="vigia">inemaccbot-vps</span> <span class="esp">7 comandos, sin Docker</span></span><span class="vh">: </span>
       <span class="manchete"><span class="l">Instala inemaccbot en la VPS.</span> <span class="l">Pide videos por Telegram.</span> <span class="l"><em>Con la computadora apagada.</em></span></span>
     </h1>
     <p class="lead">¿Te cansaste de dejar la computadora encendida mientras esperas a que termine el video? Una VPS es una computadora alquilada que nunca se apaga. Este kit instala ahí el bot de Telegram y los programas que arman el video. La IA de tu suscripción escribe y crea las imágenes. Las funciones que gastan créditos o publican vienen desactivadas. Puedes activarlas de una en una.</p>
@@ -581,7 +581,7 @@
 </div></section><section id="dentro"><div class="wrap">
   <p class="kicker">Comandos</p>
   <h2>Qué puedes pedir y qué queda fuera</h2>
-  <p class="sub">Los cinco comandos de abajo ya vienen instalados. Donde dice avatar, puedes usar HeyGen o una imagen con narración, sin HeyGen.</p>
+  <p class="sub">El kit incluye los siete comandos de abajo. Donde dice avatar, puedes usar HeyGen o una imagen con narración, sin HeyGen.</p>
   <div class="tabela-wrap">
     <table class="tabela">
       <thead><tr><th>Comando</th><th>Qué hace</th><th>Qué debe estar activo</th></tr></thead>
@@ -591,16 +591,18 @@
         <tr><th data-l="Comando"><code>/rtex</code></th><td data-l="Qué hace">un tema se convierte en un reel con una pregunta que invita a opinar. <a href="https://inematds.github.io/rtex/guia/es/" target="_blank" rel="noopener">guía</a></td><td data-l="Requiere">avatar, transcripción y el horario de producción</td></tr>
         <tr><th data-l="Comando"><code>/r7ex</code></th><td data-l="Qué hace">un tema se convierte en un reel en 7 etapas. <a href="https://inematds.github.io/r7ex/guia/es/" target="_blank" rel="noopener">guía</a></td><td data-l="Requiere">avatar, transcripción y el horario de producción</td></tr>
         <tr><th data-l="Comando"><code>/refazvideo</code></th><td data-l="Qué hace">un video de referencia se convierte en un video nuevo en portugués. YouTube suele bloquear los servidores alquilados. En ese caso, el pedido se detiene en la descarga. <a href="https://inematds.github.io/refazvideo/guia/es/" target="_blank" rel="noopener">guía</a></td><td data-l="Requiere">avatar y transcripción</td></tr>
+        <tr><th data-l="Comando"><code>/content2video</code></th><td data-l="Qué hace">convierte el enlace de una página o un artículo en un video narrado de alrededor de un minuto, sin avatar. La creación con Codex aún no se ha probado en un servidor alquilado y puede fallar. <a href="https://inematds.github.io/content2video/guia/es/" target="_blank" rel="noopener">guía</a></td><td data-l="Requiere">sesión iniciada en Codex, aunque Claude esté activado</td></tr>
+        <tr><th data-l="Comando"><code>/transcrever</code></th><td data-l="Qué hace">convierte un enlace o un archivo de video o audio en texto. Con enlaces de YouTube, se aplica la misma limitación que en refazvideo.</td><td data-l="Requiere">transcripción; el comando solo aparece en el bot cuando la activas</td></tr>
       </tbody>
     </table>
   </div>
   <p class="kicker-s">Quedan fuera</p>
   <p>El bot tiene otros comandos que no aparecen en esta instalación:</p>
   <ul class="lista">
-    <li><div><strong>Requieren una tarjeta gráfica:</strong><span>transcrever, dublar, promoavatar3, musicavideo y rtexjp.</span></div></li>
+    <li><div><strong>Requieren una tarjeta gráfica:</strong><span>dublar, promoavatar3, musicavideo y rtexjp.</span></div></li>
     <li><div><strong>Dependen de componentes que no vienen en el kit:</strong><span>explicativo, curso, demo, reel, reelpromo y reelinematds.</span></div></li>
     <li><div><strong>Usan otros servicios:</strong><span>historia, imagem y analisevideo.</span></div></li>
-    <li><div><strong>Aún no están integrados:</strong><span>otimizevideo y content2video.</span></div></li>
+    <li><div><strong>Aún no está integrado:</strong><span>otimizevideo.</span></div></li>
   </ul>
 </div></section><section id="importantes"><div class="wrap">
   <p class="kicker">Preguntas importantes</p>
@@ -660,7 +662,7 @@
     <div class="bloco">
       <h3>El kit no promete</h3>
       <ul class="lista">
-        <li><div><strong>Descargar videos de YouTube.</strong><span>YouTube suele bloquear los servidores alquilados. Esto afecta a refazvideo, clima y radar.</span></div></li>
+        <li><div><strong>Descargar videos de YouTube.</strong><span>YouTube suele bloquear los servidores alquilados. Esto afecta a refazvideo, a transcrever con enlace, al clima y al radar.</span></div></li>
         <li><div><strong>La versión en inglés y español de los videos.</strong><span>El componente que traduce no viene en el kit.</span></div></li>
         <li><div><strong>El reel de promoavatar editado de principio a fin.</strong><span>Falta un componente de edición y el diagnóstico del kit te avisa.</span></div></li>
       </ul>

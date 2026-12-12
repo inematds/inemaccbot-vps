@@ -22,7 +22,7 @@ from pathlib import Path
 
 PEDIDO = ("Use a ferramenta de geração de imagem (image_gen) para criar UMA imagem {orient}, "
           "proporção próxima de {w}x{h}. Luz neutra, balanço de branco neutro, nunca amarelado. "
-          "Todo texto que aparecer na instalação em português do Brasil, com acentos corretos. "
+          "Todo texto que aparecer na imagem em português do Brasil, com acentos corretos. "
           "Nenhum logotipo, nenhuma marca d'água. Salve o arquivo final exatamente como "
           "./arte.png neste diretório e responda só 'ok'.\n\nImagem: {prompt}")
 

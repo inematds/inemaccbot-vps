@@ -2,6 +2,16 @@
 
 Versão em `VERSION`, formato `X.XX.YY`.
 
+## 0.2.0 — 12/12/2026
+- **`/content2video`**: entra nos clones; o vídeo de encerramento vem em `recursos/content2video` e o `instalar.sh` põe no lugar.
+- **`/transcrever`**: vídeo ou áudio vira texto pelo Groq. Só aparece no bot com `WHISPER_GROQ=1`. Limite: cerca de 1h20 por arquivo.
+- Corrigido o pedido ao gerador de imagem, que trazia uma palavra trocada.
+- **Testado** num Ubuntu 24.04 limpo (contêiner, arm64): instalação do zero e por cima, com saída 0 e `.env` iguais; catálogo com e sem
+  transcrição; `transcrever_v1.py` com a linha de comando do bot e um servidor falso no lugar do Groq; render completo de um projeto
+  pronto do `content2video`, com encerramento (1080×1920, 63,7 s de vídeo em cerca de 3 min).
+- **Não testado:** o Codex criando o vídeo do `/content2video` (precisa de login; ele usa skills do HyperFrames, que a instalação não
+  traz), a transcrição real no Groq, VPS x86-64 e o pedido completo pelo Telegram.
+
 ## 0.1.0 — 12/12/2026
 - Primeira versão: `instalar.sh`, comando `inema`, gerador de unidades systemd (`libexec/inema-gerar`) e substitutos
   para o que a VPS não tem. Base: `inemaccbot-vps-docker` 1.2.4.

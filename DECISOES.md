@@ -2,6 +2,7 @@
 
 | data | decisão | quem |
 |---|---|---|
+| 12/12/2026 | Incluir `/transcrever` (pelo Groq) e `/content2video`; levar as correções ao pacote Docker | dono |
 | 12/12/2026 | Repo novo `inemaccbot-vps`: o bot e os motores direto na VPS, **sem Docker**, com systemd | dono |
 | 12/12/2026 | O nome é `inemaccbot-vps`. O redirecionamento antigo do GitHub para `inemaccbot-vps-docker` deixa de valer; o README aponta para a versão Docker | dono |
 | 12/12/2026 | A referência é o pacote `inemaccbot-vps-docker` (já no padrão da VPS), não a máquina de origem | dono |

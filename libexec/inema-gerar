@@ -87,7 +87,8 @@ def main():
     bind(S / 'gen-imagem-codex.py', H / '.claude/skills/reel-edita-inema/scripts/gen-imagem.py')
     bind(S / 'baixar-vps.py', 'inemavox/baixar_v1.py')
     bind(S / 'transcrever-vps.py', 'inemavox/transcrever_v1.py')
-    subprocess.run([sys.executable, RAIZ / 'libexec/inema-catalogos'], check=True)
+    subprocess.run([sys.executable, RAIZ / 'libexec/inema-catalogos'], check=True,
+                   env={**os.environ, 'WHISPER_GROQ': env.get('WHISPER_GROQ') or '0'})
     for n in ('fluxos', 'skills'):
         bind(G / f'{n}.vps.json', f'inemaccbot/config/{n}.json')
 

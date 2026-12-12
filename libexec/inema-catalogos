@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Gera os catálogos do bot, montados pelas unidades. Argumentos opcionais listam os repos a sincronizar."""
 import json
+import os
 import sys
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -14,10 +15,13 @@ for nome in ("fluxos", "skills"):
     if nome == "fluxos":
         selecionados = [item for item in itens if item.get("repo") in repos]
     else:
-        selecionados = [
-            item for item in itens
-            if item["command"] == "refazvideo" and "refazvideo" in repos
-        ]
+        entram = {c for c in ("refazvideo", "content2video") if c in repos}
+        if os.environ.get("WHISPER_GROQ") == "1":   # sem a transcrição ligada, o comando só falharia
+            entram.add("transcrever")
+        selecionados = [item for item in itens if item["command"] in entram]
+        for item in selecionados:
+            if item["command"] == "transcrever":
+                item["descricao"] = "link ou arquivo de vídeo/áudio → o texto do que é falado (transcrição pelo Groq)"
     destino = pasta / "gerado" / f"{nome}.vps.json"
     with NamedTemporaryFile(mode="w", dir=pasta, encoding="utf-8", delete=False) as arquivo:
         json.dump(selecionados, arquivo, ensure_ascii=False, indent=2)

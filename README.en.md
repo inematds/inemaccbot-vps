@@ -139,12 +139,14 @@ For more details and social network setup, see the [yt-pub-x3 README](https://gi
 | `/rtex <topic>` | Creates a 9:16 reel in segments with a question that asks for the viewer's opinion | HeyGen, transcription, and the `producao` schedule |
 | `/r7ex <topic>` | Creates a 9:16 reel in 7 steps | HeyGen, transcription, and the `producao` schedule |
 | `/refazvideo <link> <subject>` | Turns a reference video into a new video in Portuguese | HeyGen and transcription |
+| `/content2video <link>` | Turns a link to a page or article into a narrated video about a minute long, with no avatar. ⚠️ Creating the video with Codex hasn't been tested on a VPS yet: it uses HyperFrames skills and a sandbox that your server may not have | Codex login (even with `CAIXA_MOTOR=claude`) |
+| `/transcrever <link or file>` | Turns a video or audio file of up to about 1 hour 20 minutes into text (files sent through Telegram: up to 20 MB) | transcription (`WHISPER_GROQ=1`; the command only appears in the bot once it's enabled) |
 
 ⚠️ `/rtex`, `/r7ex`, and `/explicavideo` **use HeyGen credits without asking you to run `/aprovar`**, and `/explicavideo`
 can publish to the configured channel. With `HEYGEN_VIA=desativado`, none of these commands generate an avatar.
 
 Schedules (`MOTORES_TIMERS`) include `clima` (also requires `X3=1`), `radar` (finance, soccer, accounting, health, and
-law), and `producao`. The weather and radar jobs and `/refazvideo` download from YouTube, which often blocks rented servers.
+law), and `producao`. The weather and radar jobs, `/refazvideo`, and `/transcrever` with a link download from YouTube, which often blocks rented servers.
 
 ## What's left out
 
@@ -152,11 +154,11 @@ These commands exist in the bot but **don't appear in this installation**:
 
 | Command | Why it's left out |
 |---|---|
-| `/transcrever`, `/dublar` | Use inemavox, which needs a graphics card |
+| `/dublar` | Uses inemavox, which needs a graphics card |
 | `/explicativo`, `/curso`, `/demo`, `/reel`, `/reelpromo`, `/reelinematds` | Require skills that aren't in the public repositories cloned during installation |
 | `/historia`, `/imagem` | Use the Agnes API and their own skills |
 | `/analisevideo` | Uses the Gemini API |
-| `/otimizevideo`, `/content2video` | Their repositories haven't been integrated into this package yet |
+| `/otimizevideo` | Its repository hasn't been integrated into this package yet |
 | `/promoavatar3`, `/musicavideo`, `/rtexjp` | Require images, voices, or music generated on a graphics card |
 
 Also left out are `radar-viral` (sends niche content to the queue), INEMA's own soundtracks (`/explicavideo` uses the
@@ -173,7 +175,7 @@ omissions. Copying the weather video to TikTok (`metritds.sh`) is unsupported.
 - **Closed ports.** Ports 8202 (videos), 8090 (dashboard), and 7871 (transcription) listen only on `127.0.0.1`.
   To access them from outside the server, use `tailscale serve` or an SSH tunnel.
 - **Video delivery.** The bot from this installation sends videos from `/rtex`, `/r7ex`, and `/explicavideo` to the owner's chat.
-- **One render at a time** through the `libexec/inema-vaga` queue.
+- **One render at a time** for avatar videos, through the `libexec/inema-vaga` queue. `/content2video` only uses the bot queue.
 - **Secrets** are stored in `~/.config/inema/.env`, this folder's `.env`, and the bot's `.env`. All three files have mode 600 and stay out of Git.
 
 Rebuild or adapt: [`PLAYBOOK.md`](PLAYBOOK.md) · Decisions: [`DECISOES.md`](DECISOES.md) · Versions: [`CHANGELOG.md`](CHANGELOG.md) · Failures: [`FALHAS.md`](FALHAS.md)

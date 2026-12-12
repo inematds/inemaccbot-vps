@@ -139,12 +139,14 @@ Consulta los detalles y las redes sociales en el [README de yt-pub-x3](https://g
 | `/rtex <tema>` | crea un reel 9:16 por partes, con una pregunta para pedir opinión | HeyGen, transcripción y horario `producao` |
 | `/r7ex <tema>` | crea un reel 9:16 en 7 etapas | HeyGen, transcripción y horario `producao` |
 | `/refazvideo <link> <assunto>` | crea un video nuevo en portugués a partir de un video de referencia | HeyGen y transcripción |
+| `/content2video <link>` | convierte el enlace de una página o un artículo en un video narrado de alrededor de un minuto, sin avatar. ⚠️ La creación con Codex aún no se ha probado en una VPS: usa skills de HyperFrames y un entorno aislado que pueden faltar en el servidor | sesión iniciada en Codex (incluso con `CAIXA_MOTOR=claude`) |
+| `/transcrever <link o archivo>` | convierte en texto un video o audio de hasta 1 hora y 20 minutos, aproximadamente (archivos enviados por Telegram: hasta 20 MB) | transcripción (`WHISPER_GROQ=1`; el comando solo aparece en el bot cuando la activas) |
 
 ⚠️ `/rtex`, `/r7ex` y `/explicavideo` **consumen créditos de HeyGen sin pedir `/aprovar`**, y `/explicavideo` puede
 publicar en el canal configurado. Mientras `HEYGEN_VIA=desativado`, ninguno genera un avatar.
 
 Puedes programar estas tareas con `MOTORES_TIMERS`: `clima` (también requiere `X3=1`), `radar` (finanzas, fútbol, contabilidad, salud y
-derecho) y `producao`. `clima`, `radar` y `/refazvideo` descargan videos de YouTube, que suele bloquear los servidores alquilados.
+derecho) y `producao`. `clima`, `radar`, `/refazvideo` y `/transcrever` con enlace descargan videos de YouTube, que suele bloquear los servidores alquilados.
 
 ## Qué queda fuera
 
@@ -152,11 +154,11 @@ Estos comandos existen en el bot, pero **no aparecen en esta instalación**:
 
 | Comando | Por qué no se incluye |
 |---|---|
-| `/transcrever`, `/dublar` | usan inemavox, que necesita una tarjeta gráfica |
+| `/dublar` | usa inemavox, que necesita una tarjeta gráfica |
 | `/explicativo`, `/curso`, `/demo`, `/reel`, `/reelpromo`, `/reelinematds` | dependen de skills que no vienen en los repositorios públicos clonados |
 | `/historia`, `/imagem` | usan la API de Agnes y sus propias skills |
 | `/analisevideo` | usa la API de Gemini |
-| `/otimizevideo`, `/content2video` | sus repositorios aún no se han integrado a este paquete |
+| `/otimizevideo` | su repositorio aún no se ha integrado a este paquete |
 | `/promoavatar3`, `/musicavideo`, `/rtexjp` | dependen de imágenes, voz o música generadas con una tarjeta gráfica |
 
 Tampoco se incluyen `radar-viral` (envío de nichos a la cola), las pistas propias de INEMA (`/explicavideo` usa la de
@@ -173,7 +175,7 @@ No se admite el envío de una copia del video del clima a TikTok (`metritds.sh`)
 - **Puertos cerrados.** Los puertos 8202 (videos), 8090 (panel) y 7871 (transcripción) solo escuchan en `127.0.0.1`. Para acceder desde fuera, usa
   `tailscale serve` o un túnel SSH.
 - **Entrega.** El video de `/rtex`, `/r7ex` y `/explicavideo` llega al chat del propietario a través del bot de esta instalación.
-- **Un renderizado a la vez**, mediante la cola `libexec/inema-vaga`.
+- **Un renderizado a la vez** en los videos con avatar, mediante la cola `libexec/inema-vaga`. `/content2video` solo usa la cola del bot.
 - **Secretos.** Se guardan en `~/.config/inema/.env`, en el `.env` de esta carpeta y en el del bot, todos con permisos 600 y fuera de git.
 
 Reconstruir o adaptar: [`PLAYBOOK.md`](PLAYBOOK.md) · Decisiones: [`DECISOES.md`](DECISOES.md) · Versiones: [`CHANGELOG.md`](CHANGELOG.md) · Fallas: [`FALHAS.md`](FALHAS.md)

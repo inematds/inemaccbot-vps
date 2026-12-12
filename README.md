@@ -138,12 +138,14 @@ Detalhes e redes sociais: [README do yt-pub-x3](https://github.com/inematds/yt-p
 | `/rtex <tema>` | reel 9:16 em peças, com pergunta de opinião | HeyGen, transcrição e horário `producao` |
 | `/r7ex <tema>` | reel 9:16 em 7 etapas | HeyGen, transcrição e horário `producao` |
 | `/refazvideo <link> <assunto>` | vídeo de referência vira vídeo novo em português | HeyGen e transcrição |
+| `/content2video <link>` | um link de página ou artigo vira vídeo narrado de cerca de 1 minuto, sem avatar. ⚠️ A criação pelo Codex ainda não foi testada na VPS: ele usa skills do HyperFrames e uma área isolada que podem faltar no servidor | login do Codex (mesmo com `CAIXA_MOTOR=claude`) |
+| `/transcrever <link ou arquivo>` | um vídeo ou áudio de até cerca de 1h20 vira texto (arquivo enviado pelo Telegram: até 20 MB) | transcrição (`WHISPER_GROQ=1`; sem ela, o comando não aparece no bot) |
 
 ⚠️ `/rtex`, `/r7ex` e `/explicavideo` **gastam crédito do HeyGen sem pedir `/aprovar`**, e o `/explicavideo` pode
 publicar no canal configurado. Enquanto `HEYGEN_VIA=desativado`, nenhum deles gera avatar.
 
 Pelos horários (`MOTORES_TIMERS`): `clima` (pede também `X3=1`), `radar` (finanças, futebol, contabilidade, saúde e
-direito) e `producao`. O clima, o radar e o `/refazvideo` baixam do YouTube, que costuma barrar servidor alugado.
+direito) e `producao`. O clima, o radar, o `/refazvideo` e o `/transcrever` com link baixam do YouTube, que costuma barrar servidor alugado.
 
 ## O que fica de fora
 
@@ -151,11 +153,11 @@ Estes comandos existem no bot, mas **não aparecem nesta instalação**:
 
 | Comando | Por que não entra |
 |---|---|
-| `/transcrever`, `/dublar` | usam o inemavox, que precisa de placa de vídeo |
+| `/dublar` | usa o inemavox, que precisa de placa de vídeo |
 | `/explicativo`, `/curso`, `/demo`, `/reel`, `/reelpromo`, `/reelinematds` | dependem de skills que não vêm nos repositórios públicos clonados |
 | `/historia`, `/imagem` | usam a API Agnes e skills próprias |
 | `/analisevideo` | usa a API Gemini |
-| `/otimizevideo`, `/content2video` | repositórios ainda não integrados a este pacote |
+| `/otimizevideo` | repositório ainda não integrado a este pacote |
 | `/promoavatar3`, `/musicavideo`, `/rtexjp` | dependem de imagem, voz ou música geradas em placa de vídeo |
 
 Também não vêm: `radar-viral` (entrega dos nichos à fila), as trilhas próprias da INEMA (o `/explicavideo` usa a do
@@ -172,7 +174,7 @@ A cópia do clima para o TikTok (`metritds.sh`) não tem suporte.
 - **Portas fechadas.** 8202 (vídeos), 8090 (painel) e 7871 (transcrição) só em `127.0.0.1`. Para abrir de fora, use
   `tailscale serve` ou túnel SSH.
 - **Entrega:** o vídeo do `/rtex`, `/r7ex` e `/explicavideo` chega na conversa do dono, pelo bot desta instalação.
-- **Um render por vez**, pela fila `libexec/inema-vaga`.
+- **Um render por vez** nos vídeos com avatar, pela fila `libexec/inema-vaga`. O `/content2video` usa só a fila do bot.
 - **Segredos** em `~/.config/inema/.env`, no `.env` desta pasta e no do bot, todos com permissão 600 e fora do git.
 
 Reconstruir ou adaptar: [`PLAYBOOK.md`](PLAYBOOK.md) · Decisões: [`DECISOES.md`](DECISOES.md) · Versões: [`CHANGELOG.md`](CHANGELOG.md) · Falhas: [`FALHAS.md`](FALHAS.md)
