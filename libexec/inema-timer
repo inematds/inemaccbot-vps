@@ -1,0 +1,10 @@
+#!/bin/bash
+# inema-timer <nome>: roda a linha <nome> de exemplos/horarios, se o grupo estiver em MOTORES_TIMERS.
+set -uo pipefail
+raiz="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+linha="$(awk -v n="$1" '$6=="inema-timer" && $8==n' "$raiz/exemplos/horarios")"
+[ -n "$linha" ] || { echo "horário desconhecido: $1" >&2; exit 2; }
+grupo="$(awk '{print $7}' <<<"$linha")"
+case ",${MOTORES_TIMERS:-}," in *,todos,*|*,"$grupo",*|*,"$1",*) ;; *) exit 0 ;; esac
+. "$HOME/.local/state/inema-motores/ambiente.sh"
+exec bash -c "${linha#* -- }"

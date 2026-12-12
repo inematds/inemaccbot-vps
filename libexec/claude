@@ -1,0 +1,4 @@
+#!/bin/sh
+# CAIXA_MOTOR=claude → Claude Code de verdade (assinatura); codex → aviso que falha alto.
+if [ "${CAIXA_MOTOR:-codex}" = claude ]; then exec claude-real "$@"; fi
+exec claude-desativado "$@"

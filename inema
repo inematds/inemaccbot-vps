@@ -1,0 +1,104 @@
+#!/usr/bin/env bash
+# Comando da instalação.  ./inema ajuda
+set -euo pipefail
+R="$(cd "$(dirname "$(readlink -f "$0")")" && pwd -P)"; P="$(dirname "$R")"; F=/opt/inemaccbot-vps
+DONO="$(stat -c %U "$R")"; H="$(getent passwd "$DONO" | cut -d: -f6)"; D=/etc/systemd/system
+raiz() { [ "$(id -u)" = 0 ] || { echo "rode com sudo: sudo inema-vps $1" >&2; exit 1; }; }
+como() {
+  if [ "$(id -u)" = 0 ]; then runuser -u "$DONO" -- env HOME="$H" USER="$DONO" PATH="$F/venv/bin:$F/node/bin:/usr/bin:/bin" "$@"
+  else "$@"; fi
+}
+# só as unidades que este pacote gerou (pela marca na primeira linha)
+nossas() { grep -lsE '^# gerado por inema-gerar' "$D"/*.service "$D"/*.timer 2>/dev/null | xargs -rn1 basename || true; }
+valor() { grep -E "^$2=" "$1" 2>/dev/null | tail -1 | cut -d= -f2- | tr -d "\"' " || true; }
+# trabalho em andamento: filho do bot além do node, rotina rodando ou comando do exec
+em_andamento() {
+  local cg=/sys/fs/cgroup/inemavps.slice u n
+  if [ -d "$cg/inemaccbot.service" ]; then
+    n="$(cat "$cg/inemaccbot.service/cgroup.procs" 2>/dev/null | wc -l)"; [ "$n" -le 1 ] || echo "bot: $((n - 1)) processo(s) de vídeo"
+  fi
+  for u in "$cg"/*/; do u="$(basename "$u")"; case "$u" in *horario@*|run-*) echo "$u" ;; esac; done
+  for u in "$cg"/system-*/*/ "$cg"/inemavps-*/*/; do [ -d "$u" ] && basename "$u"; done
+  # envio da fila do YouTube: roda dentro do próprio hub, então quem sabe é o banco da fila
+  if [ -s "$P/yt-pub-x3/data/x3.db" ] && systemctl is-active -q inema-x3.service; then
+    n="$(sqlite3 -readonly "$P/yt-pub-x3/data/x3.db" "SELECT count(*) FROM entregas WHERE status='enviando'" 2>/dev/null || echo 0)"
+    [ "${n:-0}" = 0 ] || echo "fila do YouTube: $n envio(s) em curso"
+  fi
+  true
+}
+livre() {  # sai com aviso se houver trabalho e não vier --forcar
+  local t; t="$(em_andamento)"
+  if [ -n "$t" ] && [[ " $* " != *" --forcar "* ]]; then
+    printf 'Há trabalho em andamento, e parar agora perde o vídeo:\n%s\nEspere terminar ou repita com --forcar.\n' "$t" >&2; exit 75
+  fi
+}
+sim() { if [ -n "$2" ]; then echo "$1: configurado"; else echo "$1: FALTA"; fi; }
+
+case "${1:-ajuda}" in
+  aplicar)  # regrava os serviços a partir do .env e religa (recusa se houver vídeo em andamento)
+    raiz aplicar; livre "$@"
+    como "$F/venv/bin/python3" "$R/libexec/inema-gerar"
+    for u in $(nossas); do
+      case "$u" in *@.service) ;; *) systemctl disable --now "$u" >/dev/null 2>&1 || true ;; esac
+      rm -f "${D:?}/$u"
+    done
+    install -m 0644 "$R"/gerado/unidades/* "$D/"
+    systemctl daemon-reload
+    if [[ " $* " == *" --sem-iniciar "* ]]; then echo 'serviços instalados, nada iniciado'; exit 0; fi
+    L=()
+    for u in "$R"/gerado/unidades/*; do
+      u="$(basename "$u")"; case "$u" in *.slice|*@.service) ;; *) L+=("$u") ;; esac
+    done
+    systemctl enable --now "${L[@]}" ;;
+  atualizar)  # baixa a versão nova do pacote e do bot (--motores inclui os motores) e aplica
+    raiz atualizar; livre "$@"; antes="$(sha1sum "$R/instalar.sh")"
+    for r in "$R" "$P/inemaccbot"; do
+      como git -C "$r" pull --ff-only || { echo "ERRO: $r tem mudança local ou está sem rede; nada foi aplicado." >&2; exit 1; }
+    done
+    if [[ " $* " == *" --motores "* ]]; then
+      for g in "$P"/*/.git; do
+        r="${g%/.git}"; case "$r" in "$R"|"$P/inemaccbot") continue ;; esac
+        como git -C "$r" pull --ff-only || echo "AVISO: $r não atualizou" >&2
+      done
+    fi
+    if [ "$antes" != "$(sha1sum "$R/instalar.sh")" ]; then echo "O instalador mudou: rode sudo $R/instalar.sh"; exit 0; fi
+    exec "$R/inema" aplicar --forcar ;;
+  exec)  # roda um comando com o mesmo ambiente dos serviços
+    raiz "exec ${2:-<comando>}"; shift
+    a=(); while IFS= read -r l; do a+=(-p "$l"); done < "$R/gerado/propriedades"
+    t=--pipe; if [ -t 0 ] && [ -t 1 ]; then t=--pty; fi
+    exec systemd-run -q --wait --collect --expand-environment=no "$t" "${a[@]}" -p "WorkingDirectory=$P" -- \
+      /bin/bash -c '[ ! -f ~/.local/state/inema-motores/ambiente.sh ] || . ~/.local/state/inema-motores/ambiente.sh; exec "$@"' inema "$@" ;;
+  log)  # últimas linhas de todos os serviços
+    raiz log; exec journalctl -u 'inema*' -n "${2:-80}" --no-pager ;;
+  ocupado)
+    t="$(em_andamento)"; [ -z "$t" ] || { echo "$t"; exit 75; } ;;
+  parar)  # para tudo até o próximo aplicar ou reinício da máquina
+    raiz parar; livre "$@"; nossas | grep -v @ | xargs -r systemctl stop ;;
+  diagnostico)  # mostra o que está no ar e o que falta, sem exibir segredo
+    [ -r "$R/.env" ] || { echo "rode com sudo: sudo inema-vps diagnostico" >&2; exit 1; }
+    for u in "$R"/gerado/unidades/*.service; do
+      u="$(basename "$u")"; case "$u" in *@*) continue ;; esac
+      printf '%-26s %s\n' "$u" "$(systemctl is-active "$u" 2>/dev/null || true)"
+    done
+    echo "horários ligados: $(find "$R/gerado/unidades" -name '*.timer' | wc -l)"
+    sim 'token do Telegram' "$(valor "$P/inemaccbot/.env" BOT_TOKEN)"
+    m="$(valor "$R/.env" CAIXA_MOTOR)"; echo "motor: ${m:-codex}"
+    if [ -s "$H/.codex/auth.json" ]; then echo 'login do Codex: presente'
+    else echo "login do Codex: FALTA (sudo inema-vps exec codex login --device-auth)"; fi
+    if [ "$m" = claude ]; then sim 'token do Claude' "$(valor "$R/.env" CLAUDE_CODE_OAUTH_TOKEN)"; fi
+    v="$(valor "$R/.env" HEYGEN_VIA)"; echo "avatar: ${v:-creditos}"
+    if [ "$v" = creditos ] || [ "$v" = api ]; then
+      sim 'HEYGEN_AVATAR_ID' "$(valor "$R/.env" HEYGEN_AVATAR_ID)"; sim 'HEYGEN_VOICE_ID' "$(valor "$R/.env" HEYGEN_VOICE_ID)"
+    fi
+    if [ "$v" = creditos ] && [ ! -s "$H/.heygen/credentials" ]; then echo "login do HeyGen: FALTA (sudo inema-vps exec heygen auth login --device)"; fi
+    if [ "$(valor "$R/.env" WHISPER_GROQ)" = 1 ]; then echo 'transcrição: ligada'; else echo 'transcrição: desligada (os comandos de vídeo precisam dela)'; fi
+    for k in GROQ_API_KEY HEYGEN_API_KEY ELEVENLABS_API_KEY; do
+      if [ -n "$(valor "$H/.config/inema/.env" $k)" ]; then echo "$k: configurado"; else echo "$k: ausente (opcional)"; fi
+    done
+    [ -d "$P/radar-viral" ] || echo 'ausente: radar-viral (entrega dos nichos ao x3)'
+    [ -x "$H/.local/bin/inema-traduz" ] || echo 'ausente: inema-traduz (versões em inglês e espanhol)'
+    [ -s "$H/.claude/skills/reel-edita-inema/SKILL.md" ] || echo 'ausente: skill reel-edita-inema (montagem do reel do promoavatar)' ;;
+  *)
+    sed -nE 's/^  ([a-z]+)\)  # (.*)/  \1\t\2/p' "$R/inema" | expand -t 16 ;;
+esac

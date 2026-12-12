@@ -1,0 +1,6 @@
+.env
+gerado/
+__pycache__/
+*.local
+
+*.codex.log

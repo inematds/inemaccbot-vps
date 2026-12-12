@@ -1,0 +1,12 @@
+# FALHAS
+
+| data | o que quebrou | menor correção | prompt \| infra |
+|---|---|---|---|
+| 12/12/2026 | `inema exec bash -c '$VAR …'`: o `systemd-run` trocava `$VAR` por vazio antes do comando rodar | `--expand-environment=no` | infra |
+| 12/12/2026 | `clima-publicacoes` falha a cada minuto se o grupo `clima` for ligado sem a fila (`X3=0`): o banco da fila não existe | aviso no `inema-gerar` e no README: `clima` pede `X3=1` | infra |
+| 12/12/2026 | revisão: `ia_motor.py` dos motores chama `~/.npm-global/bin/codex` e `~/.local/bin/claude`, que não existiam; toda etapa de IA falharia | atalhos criados no `instalar.sh` | prompt |
+| 12/12/2026 | revisão: `/explicavideo` gerava o avatar e quebrava depois (`requests` fora do Python do sistema; sem trilha e efeitos) | pacotes `python3-*` no apt, `cardshorts` clonado, `inema-efeitos` | prompt |
+| 12/12/2026 | revisão: `enviar_bot_v3.mjs` depende de um bot privado; `/rtex` e `/r7ex` caíam na entrega | `substitutos/enviar-bot.mjs`, pelo bot da instalação | prompt |
+| 12/12/2026 | revisão: `aplicar` e `atualizar` matavam vídeo em andamento sem avisar | recusa com código 75; `--forcar` ignora | prompt |
+| 12/12/2026 | conferência: vídeo aceito pela regra de nota chegava ao dono como REPROVADO | `aceito_pela_regra` tratado no `enviar-bot.mjs` | prompt |
+| 12/12/2026 | revisão: `inema exec` não carregava o ambiente do motor (`INEMA_IA_CONFIG_*`) | carrega o `ambiente.sh` antes do comando | prompt |

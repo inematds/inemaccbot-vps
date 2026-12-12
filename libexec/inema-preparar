@@ -1,0 +1,26 @@
+#!/bin/bash
+# Roda antes do bot e dos horários: ambiente do motor (CAIXA_MOTOR), dependências Node e build do bot.
+set -euo pipefail
+P="$HOME/projetos"; BOT="$P/inemaccbot"; EST="$HOME/.local/state/inema-motores"; mkdir -p "$EST" "$BOT/state"
+M="${CAIXA_MOTOR:-codex}"; case "$M" in claude|codex) ;; *) echo "CAIXA_MOTOR=$M inválido: use claude ou codex" >&2; exit 3 ;; esac
+{
+  echo "export MOTOR_PADRAO=$M INEMA_TRADUCAO_MOTOR=$M CRITICO_MOTOR=$M"
+  if [ "$M" = claude ]; then
+    echo "export INEMA_TRADUCAO_MODELO=${INEMA_TRADUCAO_MODELO_CLAUDE:-claude-sonnet-5-5} CRITICO_MODELO=${CRITICO_MODELO_CLAUDE:-claude-opus-5-5}"
+    echo "export INEMA_TRADUCAO_CLAUDE_DIR=$HOME/.claude"
+  else
+    echo "export INEMA_TRADUCAO_MODELO=${INEMA_TRADUCAO_MODELO:-gpt-6.2-sol} CRITICO_MODELO=${CRITICO_MODELO:-gpt-6.2-sol}"
+  fi
+  inema-codex-ia --motor "$M" "$P" "$EST/ia" rtex/producao r7ex/producao eventosextremospub/auto \
+    finviral/auto saudeviral/auto advviral/auto futviral/auto contaviral/auto
+} > "$EST/ambiente.sh.novo"
+mv "$EST/ambiente.sh.novo" "$EST/ambiente.sh"
+for r in "$BOT" "$P/rtex" "$P/r7ex"; do
+  [ -f "$r/package-lock.json" ] || continue
+  marca="$(sha1sum "$r/package-lock.json" | cut -c1-12)-$(node -v)-$(uname -m)"
+  [ "$(cat "$r/node_modules/.inema-motores" 2>/dev/null || true)" = "$marca" ] && continue
+  echo "npm ci em $r"; (cd "$r" && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci --include=dev --no-audit --no-fund); echo "$marca" > "$r/node_modules/.inema-motores"
+done
+cd "$BOT"
+if [ ! -f dist/index.js ] || [ -n "$(find src -name '*.ts' -newer dist/index.js -print -quit)" ]; then npm run build; fi
+echo "pronto: motor $M"

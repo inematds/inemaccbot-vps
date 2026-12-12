@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install inemaccbot directly on your VPS without Docker</title>
+<meta name="description" content="A free kit from INEMA. One installer sets up the Telegram bot and video engines directly on your rented server without Docker. The bot uses Codex or Claude from your subscription to handle requests.">
+<meta property="og:title" content="Install inemaccbot directly on your VPS without Docker">
+<meta property="og:description" content="Request videos through Telegram while your computer is off. One installer, no Docker. The kit is free at inema.club.">
+<meta property="og:image" content="https://inematds.github.io/inemaccbot-vps/guia/assets/banner-en.jpg">
+<link rel="alternate" hreflang="pt-BR" href="https://inematds.github.io/inemaccbot-vps/guia/">
+<link rel="alternate" hreflang="en" href="https://inematds.github.io/inemaccbot-vps/guia/en/">
+<link rel="alternate" hreflang="es" href="https://inematds.github.io/inemaccbot-vps/guia/es/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c0c10; --bg2:#14141b; --card:#16161e; --line:#272730; --dash:#4b4b5a;
+    --txt:#e9e9ee; --mut:#9a9aa6;
+    --fill:#FACC15; --tinta:#1a1206;      
+    --amb-t:#FACC15;                      
+    --link:#FACC15; --foco:#FACC15;
+    --dica:#16161e; --dica-b:#FACC15;
+    --sky:#38bdf8; --pro:#cbd5e1;
+    color-scheme:dark;
+  }
+  body.light{
+    --bg:#f6f7f9; --bg2:#eceef2; --card:#ffffff; --line:#e1e3ea; --dash:#b4b7c4;
+    --txt:#1a1a22; --mut:#5b5b68;
+    --amb-t:#1a1a22; --link:#854d0e; --foco:#1a1a22;
+    --dica:#FEF9C3; --dica-b:#EAB308;
+    --sky:#0369a1; --pro:#b45309;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+  body{margin:0;background:var(--bg);color:var(--txt);font:400 17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  h1,h2,h3{font-family:Sora,system-ui,sans-serif;margin:0;line-height:1.12;letter-spacing:-.02em}
+  p{margin:0}
+  a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+  body.light a{text-decoration-color:#FACC15;text-decoration-thickness:3px}
+  :focus-visible{outline:2px solid var(--foco);outline-offset:3px;border-radius:4px}
+  svg{flex:none}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  .col{max-width:760px}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  
+  .topo{border-bottom:1px solid var(--line)}
+  .topo .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+  .topo a{text-decoration:none;font:600 .875rem Sora,sans-serif}
+  .marca{display:inline-flex;align-items:center;gap:7px}
+  .marca .inema{color:var(--sky)} .marca .pro{color:var(--pro)} .marca .sep{color:var(--mut);opacity:.6}
+  .lang{display:inline-flex;gap:2px}
+  .lang a{color:var(--mut);padding:.35em .55em;border-radius:6px}
+  .lang a.on{color:var(--txt);background:var(--bg2)}
+
+  
+  .hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:48px;align-items:center;padding-top:40px;padding-bottom:56px}
+  .hero h1{letter-spacing:-.03em}
+  .nome{display:inline-block;font:800 .9375rem/1.2 Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--amb-t);margin-bottom:14px}
+  body.light .nome{background:linear-gradient(transparent 55%,#FACC15 55%);padding:0 .25em}
+  .manchete{display:block;font-size:clamp(2.3rem,5.2vw,3.6rem);font-weight:800;line-height:1.04}
+  .manchete .l{display:block;text-wrap:balance}
+  .manchete em{font-style:normal;color:var(--amb-t)}
+  body.light .manchete em{background:linear-gradient(transparent 62%,#FACC15 62%)}
+  .lead{font-size:clamp(1.09rem,1.5vw,1.22rem);line-height:1.55;margin-top:18px;max-width:33em}
+  .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-height:50px;padding:.7em 1.3em;border-radius:10px;border:1px solid var(--fill);background:var(--fill);color:var(--tinta);font:800 1rem Sora,sans-serif;text-decoration:none;cursor:pointer}
+  body.light a.btn{text-decoration:none}
+  .btn svg{width:18px;height:18px}
+  .btn.ghost{background:transparent;color:var(--txt);border-color:var(--line);font-weight:600}
+  .btn:hover{filter:brightness(1.07)} .btn.ghost:hover{border-color:var(--mut);filter:none}
+  .fatos{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:8px;font-size:.97rem;color:var(--txt)}
+  .fatos li{display:flex;gap:10px;align-items:flex-start}
+  .fatos svg{width:18px;height:18px;margin-top:.22em;color:var(--txt)}
+
+  
+  .ph{margin:0;border:1.5px dashed var(--dash);border-radius:16px;background:repeating-linear-gradient(135deg,transparent 0 14px,rgba(127,127,150,.07) 14px 28px),var(--bg2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:18px;color:var(--mut)}
+  .ph svg{width:26px;height:26px}
+  .ph b{font:600 .8125rem/1.35 Sora,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--txt)}
+  .ph span{font-size:.9rem;line-height:1.4;max-width:26em}
+  .antesdepois{padding:0;aspect-ratio:4/3;position:relative;display:grid;grid-template-columns:1fr 1fr;align-items:stretch;gap:0;overflow:hidden}
+  .antesdepois .lado{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:16px;text-align:left}
+  .antesdepois .lado + .lado{border-left:1.5px dashed var(--dash);background:rgba(250,204,21,.06)}
+  .antesdepois .rot{font:800 .8125rem Sora,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--txt)}
+  .antesdepois .lado span{font-size:.9rem;max-width:none}
+  .antesdepois .selo{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);width:max-content;max-width:86%;display:flex;flex-direction:column;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--dash);border-radius:12px;padding:12px 16px}
+
+  
+  section{padding:68px 0;border-top:1px solid var(--line)}
+  h2{font-size:clamp(1.6rem,3.5vw,2.3rem);font-weight:800;text-wrap:balance}
+  .sub{color:var(--mut);margin-top:12px;max-width:38em}
+
+  
+  .passos{margin-top:34px;display:grid;gap:16px}
+  .passo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start}
+  .passo > *{min-width:0}
+  .passo header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .n{flex:none;width:46px;height:46px;border-radius:12px;background:var(--fill);color:var(--tinta);font:800 1.4rem/46px Sora,sans-serif;text-align:center}
+  .passo h3{font-size:clamp(1.2rem,2.2vw,1.45rem);font-weight:800}
+  .quem{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;align-items:start;padding:11px 0;border-top:1px solid var(--line)}
+  .tag{display:inline-block;justify-self:start;margin-top:.15em;font:600 .75rem/1 Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:.5em .65em;border-radius:6px;border:1px solid var(--dash);color:var(--txt);white-space:nowrap}
+  .tag.vigia{background:var(--fill);border-color:var(--fill);color:var(--tinta)}   
+  .tag.ia{background:var(--txt);border-color:var(--txt);color:var(--bg)}            
+  .porque{border-top:1px solid var(--line);padding-top:12px;color:var(--mut);font-size:.97rem}
+  .porque span{font:600 .75rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--txt);margin-right:.6em}
+  .ph-passo{aspect-ratio:4/3}
+  .dica{grid-column:1/-1;background:var(--dica);border:1px solid var(--line);border-left:4px solid var(--dica-b);border-radius:10px;padding:14px 18px}
+  .dica b{font-family:Sora,sans-serif;font-weight:600}
+
+  
+  .videos{display:grid;grid-template-columns:repeat(2,minmax(0,230px));gap:16px;margin-top:26px}
+  .ph-short{aspect-ratio:9/16;padding:14px}
+
+  
+  .duas{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:30px}
+  .bloco{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;min-width:0}
+  .bloco h3{font-size:1.15rem;font-weight:800;margin-bottom:8px}
+  .lista{list-style:none;margin:0;padding:0}
+  .lista li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+  .lista li:first-child{border-top:none}
+  .lista svg{width:18px;height:18px;margin-top:.28em;color:var(--mut)}
+  .lista.sim svg{color:var(--txt)}
+  .lista strong{font-weight:600;display:block}
+  .lista span{color:var(--mut);font-size:.97rem}
+
+  
+  .tres{list-style:none;counter-reset:c;margin:28px 0 0;padding:0;display:grid;gap:12px}
+  .tres li{counter-increment:c;display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;align-items:start}
+  .tres li::before{content:counter(c);width:34px;height:34px;border-radius:10px;border:1px solid var(--dash);font:800 1rem/32px Sora,sans-serif;text-align:center}
+  .tres p{padding-top:.2em}
+  .pedido{margin-top:26px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+  .pedido-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 14px 12px 18px;border-bottom:1px solid var(--line)}
+  .pedido-barra p{font-size:.95rem;color:var(--mut)}
+  .pedido-barra .btn{min-height:44px;padding:.5em 1.05em}
+  .pedido pre{margin:0;padding:18px;font:400 .9rem/1.65 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--txt)}
+  .depois{margin-top:18px;color:var(--mut);font-size:.97rem;display:grid;gap:6px}
+
+  
+  .faq{margin-top:26px;border-top:1px solid var(--line)}
+  .faq details{border-bottom:1px solid var(--line)}
+  .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:17px 2px;font:600 1.05rem/1.35 Sora,sans-serif}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";flex:none;font:400 1.5rem/1 Inter,sans-serif;color:var(--mut)}
+  .faq details[open] summary::after{content:"\2212"}
+  .faq details p{padding:0 2px 18px;color:var(--mut);max-width:42em}
+
+  
+  .fecho{text-align:center}
+  .fecho h2{max-width:20em;margin:0 auto}
+  .fecho p{margin:16px auto 0;max-width:30em;font-size:1.1rem}
+  .fecho .cta{justify-content:center}
+
+  footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--mut);font-size:.9rem}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between}
+  footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+  footer a{color:var(--mut)}
+  footer a.inema{color:var(--sky)}
+  .tema{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:10px;min-height:40px;padding:.4em .9em;font:600 .875rem Sora,sans-serif;cursor:pointer}
+
+  @media (max-width:900px){
+    .hero .wrap{grid-template-columns:1fr;gap:34px;padding-top:34px;padding-bottom:48px}
+    .antesdepois{aspect-ratio:16/10}
+    .passo{grid-template-columns:1fr;gap:18px}
+    .ph-passo{aspect-ratio:16/9}
+    .duas{grid-template-columns:1fr}
+    section{padding:52px 0}
+  }
+  @media (max-width:480px){
+    .wrap{padding:0 16px}
+    .nome{margin-bottom:12px;font-size:.875rem}
+    .antesdepois{aspect-ratio:4/3} .antesdepois .selo{top:30%}
+    .lead{margin-top:16px}
+    .cta{margin-top:20px} .cta .btn{flex:1 1 auto}
+    .fatos{margin-top:20px}
+    .passo,.bloco{padding:18px}
+    .quem{grid-template-columns:1fr;gap:7px}
+    .tag{margin-top:0}
+    .n{width:40px;height:40px;line-height:40px;font-size:1.2rem}
+    .videos{grid-template-columns:1fr 1fr;gap:12px}
+    .ph-short{padding:10px}
+    .pedido-barra .btn{width:100%}
+  }
+  
+  :root{--azul:#3B9EFF}
+  body.light{--azul:#0b63c4}
+  .topo .wrap{flex-wrap:wrap}
+  .menu{display:flex;gap:4px 18px;flex-wrap:wrap}
+  .menu a{color:var(--mut);font-weight:600}
+  .menu a:hover{color:var(--txt)}
+  
+  .marcao{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin-bottom:16px}
+  .marcao .vigia{font:800 clamp(2rem,4.4vw,2.9rem)/1 Sora,sans-serif;letter-spacing:-.01em;text-transform:uppercase;color:var(--azul)}
+  .marcao .esp{font:800 clamp(1.1rem,2vw,1.35rem)/1.1 Sora,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--amb-t)}
+  body.light .marcao .esp{background:linear-gradient(transparent 55%,#FACC15 55%);padding:0 .2em}
+  .manchete{font-size:clamp(2.1rem,4.6vw,3.2rem)}
+  .banner{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  .banner img,.largo img,.pub img{display:block;width:100%;height:auto}
+  .largo{margin:28px 0 0;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+  
+  .publicos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+  .pub{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .pub h3{font-size:1.15rem;font-weight:800;margin:16px 18px 8px}
+  .pub p{margin:0 18px;color:var(--mut);font-size:.97rem}
+  .pub .usa{margin:auto 18px 18px;padding-top:12px;color:var(--txt);font-size:.9rem}
+  .pub .usa b{color:var(--amb-t)}
+  
+  .passos{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .passo{grid-template-columns:1fr;display:block}
+  .analogia{margin-top:22px;background:var(--dica);border:1px solid var(--line);border-left:4px solid var(--dica-b);border-radius:10px;padding:14px 18px;max-width:52em}
+  .analogia b{font-family:Sora,sans-serif;font-weight:600}
+  
+  .jeitos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+  .jeito{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:10px}
+  .jeito:first-child{border-color:var(--fill)}
+  .jeito .num{font:600 .75rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+  .jeito h3{font-size:1.35rem;font-weight:800}
+  .jeito .bom{font-weight:600}
+  .jeito p{font-size:.97rem}
+  .jeito .origem{margin-top:auto;color:var(--mut);font-size:.88rem}
+  .chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .chips li{font:600 .78rem Inter,sans-serif;padding:.35em .6em;border-radius:6px;border:1px solid var(--dash);color:var(--txt)}
+  .tabela-wrap{overflow-x:auto;margin-top:22px;border:1px solid var(--line);border-radius:14px}
+  .tabela{border-collapse:collapse;width:100%;min-width:620px;font-size:.95rem}
+  .tabela th,.tabela td{padding:12px 14px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+  .tabela thead th{border-top:none;font:800 .95rem Sora,sans-serif;background:var(--bg2)}
+  .tabela tbody th{font-weight:600;color:var(--mut);white-space:nowrap}
+  
+  .bloco p + p{margin-top:12px}
+  .medido{border-left:3px solid var(--fill);padding-left:12px;font-weight:500}
+  .mut{color:var(--mut);font-size:.97rem}
+  .partes{margin:12px 0 0;padding-left:1.3em;display:grid;gap:8px}
+  .bloco .lista{margin:8px 0 12px}
+  
+  .videos{grid-template-columns:repeat(2,minmax(0,260px))}
+  .short{margin:0}
+  .short a{position:relative;display:block;aspect-ratio:9/16;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--bg2)}
+  .short img{width:100%;height:100%;object-fit:cover;display:block}
+  .short .play{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.4rem}
+  .short figcaption{margin-top:10px;font:600 .95rem Sora,sans-serif}
+  
+  .numeros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}
+  .numero{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px}
+  .numero b{font:800 2.2rem/1 Sora,sans-serif;color:var(--amb-t)}
+  .numero span{color:var(--mut);font-size:.93rem}
+  #prova .sub{margin-top:20px;max-width:52em;font-size:.93rem}
+  @media (max-width:900px){
+    .publicos,.jeitos{grid-template-columns:1fr}
+    .passos{grid-template-columns:1fr}
+    .numeros{grid-template-columns:1fr 1fr}
+    .menu{display:none}
+  }
+  @media (max-width:480px){
+    .numeros{grid-template-columns:1fr}
+    .videos{grid-template-columns:1fr 1fr}
+  }
+  .largo.m{max-width:760px}
+  
+  .hero .wrap{align-items:stretch}
+  .hero-img{display:flex}
+  .hero-img img{width:100%;height:100%;object-fit:cover}
+  .largo.topo-sec{margin:0 0 40px}
+  @media (max-width:900px){ .hero-img img{height:auto;aspect-ratio:3/2} }
+  .diag{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:14px 10px 6px;position:relative}
+  .diag svg{width:100%;height:auto;display:block}
+  .diag .ctl{display:flex;justify-content:space-between;align-items:center;padding:4px 8px 8px;font:600 .78rem Sora;color:var(--mut)}
+  .diag .ctl button{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:.25em .7em;font:600 .78rem Sora;cursor:pointer}
+  .diag .ctl button:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
+  .nd rect{fill:var(--nd);stroke:var(--line);stroke-width:1.5;transition:fill .35s,stroke .35s}
+  .nd.on rect{fill:var(--ndon);stroke:var(--amb)}
+  .nd.wait rect{stroke:var(--amb);stroke-dasharray:6 5}
+  .nd .t{font:700 15px Sora,sans-serif;fill:var(--txt)}
+  .nd .s{font:400 12.5px Inter,sans-serif;fill:var(--mut)}
+  .lnk{stroke:var(--mut);stroke-width:2;opacity:.45;stroke-dasharray:3 5}
+  .lb{font:600 11.5px Sora,sans-serif;fill:var(--mut)}
+  .ping{font:700 12px Sora,sans-serif;fill:var(--amb)}
+  body.light .ping{fill:#854d0e}
+  .tok{fill:var(--amb)} body.light .tok{fill:#EAB308}
+  .ring{fill:none;stroke:var(--amb);stroke-width:2;opacity:0}
+  .falha{font:600 11.5px Sora,sans-serif;fill:var(--bad)}  
+  :root{--amb:#FACC15;--bad:#F0918A;--nd:#1b1b24;--ndon:#2a2410}
+  body.light{--amb:#a16207;--bad:#A83426;--nd:#ffffff;--ndon:#FEF9C3}
+  .hero .wrap{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"top f2" "bot f1";column-gap:44px;row-gap:26px;align-items:center}
+  .h-top{grid-area:top}.h-bot{grid-area:bot}
+  .hero .f1,.hero .f2{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  .hero .f2{grid-area:f2}.hero .f1{grid-area:f1}
+  .hero .f1 img,.hero .f2 img{display:block;width:100%;height:auto}
+  .hero .f1 img{aspect-ratio:16/9;object-fit:cover}
+  .h-bot .lead{margin-top:0}
+  
+  .fluxo{display:grid;grid-template-columns:340px minmax(0,1fr);gap:24px;margin-top:30px;align-items:start}
+  .fluxo-diag{position:sticky;top:16px}
+  .fluxo .passos{margin-top:0;grid-template-columns:1fr}
+  .legenda{color:var(--mut);font-size:.85rem;margin-top:8px;text-align:center}
+  .jeito .diag{margin-bottom:6px}
+  .ver-fluxo{font:600 .85rem Sora,sans-serif;text-decoration:none}
+  @media (max-width:900px){
+    .hero .wrap{grid-template-columns:1fr;grid-template-areas:"top" "f2" "bot" "f1"}
+    .fluxo{grid-template-columns:1fr}
+    .fluxo-diag{position:static;max-width:380px;margin:0 auto;width:100%}
+  }
+  
+  .hero .wrap{align-items:start}
+  .h-top .lead{margin-top:18px}
+  .h-bot{align-self:start}
+  .hero .f2,.hero .f1{align-self:start}  
+  .hero .f1{align-self:start}
+  .hero .f2{align-self:start;margin-top:6px}
+  .fluxo-baixo{max-width:420px;margin:26px auto 0}
+  .passos{grid-template-columns:1fr !important;max-width:860px}
+  .kicker{font:800 .8rem Sora,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--amb-t);margin-bottom:10px}
+  .kicker-s{font:700 .78rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:10px;text-align:center}
+  .diags3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+  .questao{margin-top:36px;padding-top:28px;border-top:1px dashed var(--line)}
+  .questao:first-of-type{border-top:none;padding-top:0}
+  .q-tit{display:flex;align-items:center;gap:14px;font-size:clamp(1.3rem,2.6vw,1.7rem);font-weight:800}
+  .q-tit span{flex:none;width:42px;height:42px;border-radius:12px;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.2rem}
+  .questao .sub{margin-top:12px}
+  @media (max-width:900px){
+    .diags3{grid-template-columns:1fr;max-width:420px;margin:0 auto}
+  }
+  
+  .risco{border:0;border-top:1px solid var(--line);margin:44px 0 40px}
+  .largo.topo-sec{margin:0}
+  #jeitos .jeitos{gap:24px;margin-top:32px}
+  #jeitos .tabela-wrap{margin-top:48px}
+  #jeitos .kicker-s{margin-top:56px !important;margin-bottom:16px}
+  #jeitos .diags3{gap:24px}
+  @media (max-width:640px){
+    .tabela-wrap{position:relative;background:linear-gradient(to left,rgba(250,204,21,.18),transparent 28px) right/28px 100% no-repeat}
+    .tabela-wrap::before{content:"\2194";position:sticky;left:0;display:block;text-align:right;padding:6px 10px 0;color:var(--amb-t);font:700 1rem Sora,sans-serif}
+  }
+  
+  .kicker{font:800 clamp(1.35rem,2.6vw,1.75rem)/1.1 Sora,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--amb-t);margin-bottom:14px;padding-bottom:12px;border-bottom:3px solid var(--fill);display:inline-block}
+  .frase{font-size:clamp(1.1rem,1.6vw,1.25rem);line-height:1.6}
+  .tres-j{margin:16px 0;padding-left:1.2em;display:grid;gap:8px;font-size:1.05rem}
+  .tres-j b{color:var(--amb-t)}
+  .jeitos-l{display:grid;gap:40px;margin-top:32px}
+  .jeito-l{display:grid;grid-template-columns:340px minmax(0,1fr);gap:32px;align-items:start;padding-bottom:40px;border-bottom:1px solid var(--line)}
+  .jl-txt{display:flex;flex-direction:column;gap:12px}
+  .jl-txt .num{font:600 .8rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+  .jl-txt h3{font-size:1.5rem;font-weight:800}
+  .jl-txt .bom{font-weight:600}
+  .jl-txt .origem{color:var(--mut);font-size:.9rem}
+  .jl-txt .analogia{margin-top:4px}
+  .cartoes3{display:grid;grid-template-columns:1fr;gap:12px;margin-top:22px}
+  .cartoes3 h3{font-size:1.05rem;margin-bottom:6px}
+  @media (max-width:900px){.jeito-l{grid-template-columns:1fr}.jl-diag{max-width:380px;width:100%;margin:0 auto}}
+  .quem{grid-template-columns:128px minmax(0,1fr)}
+  @media (max-width:480px){.quem{grid-template-columns:1fr}}
+  
+  @media (max-width:640px){
+    .tabela-wrap{background:none;overflow:visible}
+    .tabela-wrap::before{display:none}
+    .tabela{min-width:0}
+    .tabela thead{display:none}
+    .tabela,.tabela tbody,.tabela tr,.tabela th,.tabela td{display:block;width:100%}
+    .tabela tr{border-top:1px solid var(--line);padding:12px 0}
+    .tabela tr:first-child{border-top:none}
+    .tabela th,.tabela td{border:0;padding:3px 16px;white-space:normal}
+    .tabela tbody th{color:var(--txt);font:800 1.05rem Sora,sans-serif}
+    .tabela td::before{content:attr(data-l) ": ";font-weight:600;color:var(--mut)}
+    .tabela td:last-child{color:var(--txt);font-weight:600}
+  }
+#dentro .tabela th{white-space:normal;overflow-wrap:anywhere}
+.tabela th.grupo{background:rgba(250,204,21,.12);color:#FACC15;text-align:left;font-family:Sora,sans-serif}
+
+  
+  .hero .manchete{font-size:clamp(1.55rem,2.55vw,2.05rem);line-height:1.16;margin-top:14px}
+  .kicker-s{text-align:left;margin-top:34px}
+  #dentro .tabela th code{white-space:nowrap;overflow-wrap:normal}
+  #dentro .lista{margin-top:14px}
+  .publicos{grid-template-columns:repeat(2,minmax(0,1fr));max-width:820px}
+  .col p+p{margin-top:12px}
+  @media(max-width:760px){#jeitos .tabela th{white-space:normal;overflow-wrap:anywhere}}
+  .tabela tbody th{white-space:normal}
+  @media(max-width:760px){.publicos{grid-template-columns:1fr}.hero .manchete{font-size:clamp(1.4rem,6vw,2rem)}}
+</style>
+</head>
+<body>
+
+<div class="topo"><div class="wrap">
+  <span class="marca">
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <span class="sep" aria-hidden="true">-</span>
+    <a class="pro" href="https://inema.pro" target="_blank" rel="noopener">PRO</a>
+  </span>
+  <nav class="menu" aria-label="Sections">
+    <a href="#jeitos">What gets installed</a><a href="#dentro">Commands</a><a href="#importantes">Questions</a><a href="#comecar">In practice</a><a href="#prova">Test results</a>
+  </nav>
+  <span class="lang" aria-label="Language">
+    <a href="../">PT</a>
+    <a class="on" href="./" aria-current="true">EN</a>
+    <a href="../es/">ES</a>
+  </span>
+</div></div><header class="hero" id="top"><div class="wrap">
+  <div class="h-top">
+    <h1>
+      <span class="marcao"><span class="vigia">inemaccbot-vps</span> <span class="esp">5 video commands, no Docker</span></span><span class="vh">: </span>
+      <span class="manchete"><span class="l">Install inemaccbot on your VPS.</span> <span class="l">Order videos on Telegram.</span> <span class="l"><em>With your computer off.</em></span></span>
+    </h1>
+    <p class="lead">Tired of leaving your computer on while you wait for a video to finish? A VPS is a computer you rent that stays on all the time. This kit installs the Telegram bot and the programs that put the video together on your VPS. The AI included in your subscription does the writing and creates the images. Anything that uses credits or publishes content is off by default. You turn these features on one at a time.</p>
+  </div>
+  <figure class="f2"><img src="../assets/banner-en.jpg" alt="inemaccbot on a VPS without Docker: an installer, the bot, and the video engines on your server" width="1400" height="788"></figure>
+  <div class="h-bot">
+    <div class="cta">
+      <a class="btn" href="#comecar">Copy the prompt and get started <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg></a>
+      <a class="btn ghost" href="#dentro">See the commands</a>
+    </div>
+    <ul class="fatos">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Free and open kit. No coding needed. Paste a prompt into your AI and it guides you through the installation.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>You need a dedicated rented server, a ChatGPT subscription (Codex), and a HeyGen subscription for the talking avatar.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>The full installation was tested on a clean system on 12 December 2026. Testing on a rented VPS and testing a full video request through Telegram are still pending.</span></li>
+    </ul>
+  </div>
+  <figure class="f1"><img src="../assets/hero.jpg" alt="A woman closes her laptop as the finished video arrives on her phone" width="1100" height="618"></figure>
+</div></header>
+
+<main><section id="resumo"><div class="wrap"><div class="col">
+  <p class="kicker">In one sentence</p>
+  <p class="frase"><strong>You install inemaccbot, INEMA's video bot, directly on a rented server. Then you can request videos through Telegram even when your computer is off.</strong></p>
+  <p class="kicker-s">What is a VPS?</p>
+  <p>A VPS is a computer you rent by the month. It stays on all the time in a data center. You never see the machine. You access it over the internet. It's like renting a kitchen that never closes instead of cooking at home.</p>
+  <p>The kit puts three things on that computer:</p>
+  <ul class="tres-j">
+    <li><b>the bot</b> receives your request on Telegram and sends back the video link;</li>
+    <li><b>the engines</b> write, assemble, and check each video;</li>
+    <li><b>the schedules</b> let routines run automatically. They all start out disabled.</li>
+  </ul>
+  <p class="mut">The server stays on. You're the one who can turn it off.</p>
+</div></div></section><section id="quem"><div class="wrap">
+  <p class="kicker">Who it's for</p>
+  <h2>It's for you if…</h2>
+  <div class="publicos">
+    <article class="pub"><img src="../assets/quem-criador.jpg" alt="Content creator shows a vertical video on a phone" loading="lazy" width="760" height="506">
+      <h3>You make videos with AI</h3>
+      <p>You're tired of leaving your computer on all night while you wait for a video to finish. You send the request from your phone, and the server does the work.</p>
+      <p class="usa">Use: <b>the bot and the video commands</b></p></article>
+    <article class="pub"><img src="../assets/quem-tecnico.jpg" alt="Technician rests her hand on a small server" loading="lazy" width="760" height="506">
+      <h3>You manage the server</h3>
+      <p>You want to see each part of the bot separately, keep memory use capped, and start or stop things with a simple command.</p>
+      <p class="usa">Use: <b>the installer and the <code>inema-vps</code> command</b></p></article>
+  </div>
+</div></section><section id="passos"><div class="wrap">
+  <figure class="largo topo-sec"><img src="../assets/banner-grade-en.jpg" alt="From an empty server to a running bot: clone, install, sign in to Codex, get the bot token, pair, and turn on the rest" loading="lazy" width="1400" height="788"></figure>
+  <hr class="risco">
+  <p class="kicker">How it works</p>
+  <h2>From an empty server to a running bot in 6 steps</h2>
+  <p class="sub">Your AI guides you. You only step in when a password, a sign-in, or a choice is needed.</p>
+  <div class="passos">
+    <article class="passo">
+      <header><span class="n">1</span><h3>Clone: download the kit</h3></header>
+      <div class="quem"><span class="tag ia">The AI</span><p>Creates a user account on the server just for the bot and downloads the kit to that account's folder.</p></div>
+      <p class="porque"><span>Why</span>The bot works with its own files and leaves yours alone.</p>
+    </article>
+    <article class="passo">
+      <header><span class="n">2</span><h3>Install</h3></header>
+      <div class="quem"><span class="tag vigia">The program</span><p>Downloads the video editor, the browser, Codex, Claude Code, the bot, and the engines. Then it sets them all up as services that restart automatically if the server restarts.</p></div>
+      <p class="porque"><span>Why</span>Dozens of components need the right versions. When you set them up by hand, one wrong component can break video production.</p>
+    </article>
+    <article class="passo">
+      <header><span class="n">3</span><h3>Sign in to Codex</h3></header>
+      <div class="quem"><span class="tag">You</span><p>Open a link, enter a code, and sign in to Codex with your ChatGPT account. Your password stays in your browser.</p></div>
+      <p class="porque"><span>Why</span>The bot uses your subscription to do its thinking. The kit doesn't ask for a pay-per-use key for this.</p>
+    </article>
+    <article class="passo">
+      <header><span class="n">4</span><h3>Token: your new bot's password</h3></header>
+      <div class="quem"><span class="tag">You</span><p>Create a new bot in BotFather, the official Telegram bot that creates bots. It gives you a code called a token, and the AI shows you where to save it.</p></div>
+      <p class="porque"><span>Why</span>Running the same bot on two machines makes it miss messages. That's why the server needs its own bot.</p>
+    </article>
+    <article class="passo">
+      <header><span class="n">5</span><h3>Pair: tell the bot you're the owner</h3></header>
+      <div class="quem"><span class="tag">You</span><p>Send <code>/ping</code> to the bot as soon as it goes online.</p></div>
+      <p class="porque"><span>Why</span>The first person to message the bot becomes its owner. After that, it only follows your commands.</p>
+    </article>
+    <article class="passo">
+      <header><span class="n">6</span><h3>Turn on the rest, one at a time</h3></header>
+      <div class="quem"><span class="tag">You</span><p>Install Tailscale on your phone to open the videos, and choose whether you want an avatar, voice, transcription, scheduling, and publishing. The AI turns on each feature, tests it, and shows you the result before moving on.</p></div>
+      <p class="porque"><span>Why</span>By turning on one feature at a time, you know which ones use credits and which ones publish content.</p>
+    </article>
+  </div>
+</div></section><section id="jeitos"><div class="wrap">
+  <p class="kicker">What gets installed</p>
+  <h2>Three parts, each with its own role</h2>
+  <p class="sub">They all run on the server and follow the same memory and CPU limits.</p>
+  <div class="jeitos-l">
+    <article class="jeito-l">
+      <div class="jl-diag">
+<div class="diag" data-diag>
+<div class="ctl"><span data-rot>The bot</span><button type="button" data-btn>Pause</button></div>
+<svg viewBox="0 0 360 440" role="img" aria-label="How a request works. You send a message on Telegram, the bot queues it, the engine makes the video, and you get the link back.">
+<line class="lnk" x1="30" y1="76" x2="30" y2="374"/>
+<g class="nd" data-dwell="900" transform="translate(30,20)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">1 · You make a request</text><text class="s" x="16" y="43">in a Telegram message</text></g>
+<g class="nd" data-dwell="1000" transform="translate(30,124)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">2 · The bot queues it</text><text class="s" x="16" y="43">and keeps it even if it restarts</text></g>
+<g class="nd" data-dwell="1500" transform="translate(30,240)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">3 · The engine gets to work</text><text class="s" x="16" y="43">script, image, and editing</text></g>
+<g class="nd" data-dwell="1300" transform="translate(30,346)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">4 · You get the link back</text><text class="s" x="16" y="43">in the same chat</text></g>
+<text class="ping" x="180" y="430" text-anchor="middle" data-ping></text>
+<circle class="ring" r="20"/><circle class="tok" r="9"/>
+</svg>
+</div>
+      </div>
+      <div class="jl-txt">
+      <p class="num">Part 1</p>
+      <h3>The request bot</h3>
+      <p class="bom">Request videos from your phone.</p>
+      <p>It's inemaccbot, the same bot INEMA uses. It receives your message, saves it in the queue, starts the right engine, and sends back the link. The link opens on devices on your private network. To set it up, install Tailscale on your phone and server. It's an app that connects only your own devices to each other. AI helps with this step. Updates to the bot apply here too, because there's no separate copy.</p>
+      <p class="analogia"><b>Think of a restaurant.</b> The waiter takes your order, the kitchen prepares it, and the dish goes to the right table.</p>
+      <ul class="chips"><li>requests through Telegram</li><li>queue survives restarts</li></ul>
+      <p class="origem">It comes from <a href="https://github.com/inematds/inemaccbot" target="_blank" rel="noopener">inemaccbot</a> (open source).</p>
+      </div>
+    </article>
+    <article class="jeito-l">
+      <div class="jl-diag">
+<div class="diag" data-diag>
+<div class="ctl"><span data-rot>The engines</span><button type="button" data-btn>Pause</button></div>
+<svg viewBox="0 0 360 440" role="img" aria-label="How the kit swaps parts. The engine asks for a part that needs a graphics card, the service provides a replacement, and the original project stays as it is.">
+<line class="lnk" x1="30" y1="76" x2="30" y2="374"/>
+<g class="nd" data-dwell="900" transform="translate(30,20)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">1 · The engine asks for a part</text><text class="s" x="16" y="43">that needs a graphics card</text></g>
+<g class="nd" data-dwell="1300" transform="translate(30,124)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">2 · The service swaps it out</text><text class="s" x="16" y="43">for one that works on the server</text></g>
+<g class="nd" data-dwell="1100" transform="translate(30,240)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">3 · The engine runs as usual</text><text class="s" x="16" y="43">without knowing about the swap</text></g>
+<g class="nd" data-dwell="1300" transform="translate(30,346)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">4 · The project stays intact</text><text class="s" x="16" y="43">and updates as usual</text></g>
+<text class="ping" x="180" y="430" text-anchor="middle" data-ping></text>
+<circle class="ring" r="20"/><circle class="tok" r="9"/>
+</svg>
+</div>
+      </div>
+      <div class="jl-txt">
+      <p class="num">Part 2</p>
+      <h3>The video engines</h3>
+      <p class="bom">Make videos without a graphics card.</p>
+      <p>Some engines were built for a computer with a graphics card. On the server, the kit swaps out only the parts that need one. Codex makes the image, HeyGen makes the avatar, and Groq, a pay-per-use service, can provide the transcript.</p>
+      <p class="analogia"><b>Think of a travel plug adapter.</b> You use the same device. Only the way it plugs in changes.</p>
+      <ul class="chips"><li>images from Codex</li><li>one video assembled at a time</li></ul>
+      <p class="origem">They come from INEMA's open-source projects and are used as is.</p>
+      </div>
+    </article>
+    <article class="jeito-l">
+      <div class="jl-diag">
+<div class="diag" data-diag>
+<div class="ctl"><span data-rot>The schedules</span><button type="button" data-btn>Pause</button></div>
+<svg viewBox="0 0 360 440" role="img" aria-label="How schedules work. They start out turned off, you choose the group, the server starts the task at the scheduled time, and a record is saved.">
+<line class="lnk" x1="30" y1="76" x2="30" y2="374"/>
+<g class="nd" data-dwell="1000" transform="translate(30,20)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">1 · Everything is off</text><text class="s" x="16" y="43">that's how the kit starts</text></g>
+<g class="nd" data-dwell="1000" transform="translate(30,124)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">2 · You choose</text><text class="s" x="16" y="43">a group or just one schedule</text></g>
+<g class="nd" data-dwell="1200" transform="translate(30,240)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">3 · The server starts the task</text><text class="s" x="16" y="43">once at the scheduled time</text></g>
+<g class="nd" data-dwell="1200" transform="translate(30,346)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">4 · The server keeps a record</text><text class="s" x="16" y="43">of what ran and what failed</text></g>
+<text class="ping" x="180" y="430" text-anchor="middle" data-ping></text>
+<circle class="ring" r="20"/><circle class="tok" r="9"/>
+</svg>
+</div>
+      </div>
+      <div class="jl-txt">
+      <p class="num">Part 3</p>
+      <h3>The schedules</h3>
+      <p class="bom">Set tasks to run on their own.</p>
+      <p>There are 31 routines in three groups: weather, radar (videos on finance, soccer, accounting, health, and law), and production, which finishes the reels you request through the bot. Each routine runs only if you turn it on.</p>
+      <p class="analogia"><b>Think of the timer on a coffee maker.</b> It only works if you set it the day before.</p>
+      <ul class="chips"><li>31 routines</li><li>3 groups</li><li>all off by default</li></ul>
+      <p class="origem">They come from <a href="https://github.com/inematds/eventosextremospub" target="_blank" rel="noopener">eventosextremospub</a>, finviral, futviral, contaviral, saudeviral, and advviral.</p>
+      </div>
+    </article>
+  </div>
+
+  <p class="kicker-s">With or without Docker?</p>
+  <div class="tabela-wrap">
+  <table class="tabela">
+    <thead><tr><th>Question</th><th>This kit without Docker</th><th>The kit with Docker</th></tr></thead>
+    <tbody>
+      <tr><th data-l="Question">Is the server just for the bot?</th><td data-l="Without Docker">ideal</td><td data-l="With Docker">works too</td></tr>
+      <tr><th data-l="Question">Is the server already running other systems?</th><td data-l="Without Docker">best avoided</td><td data-l="With Docker">ideal because the bot runs separately</td></tr>
+      <tr><th data-l="Question">Want more than one bot on the same machine?</th><td data-l="Without Docker">no</td><td data-l="With Docker">yes</td></tr>
+      <tr><th data-l="Question">How do you update it?</th><td data-l="Without Docker">run one command</td><td data-l="With Docker">download and rebuild the container</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="mut">Docker puts the program and everything it needs in a self-contained box. If that suits your setup, see the <a href="https://inematds.github.io/inemaccbot-vps-docker/guia/en/" target="_blank" rel="noopener">guide to the kit with Docker</a>.</p>
+</div></section><section id="dentro"><div class="wrap">
+  <p class="kicker">Commands</p>
+  <h2>What you can ask for and what's left out</h2>
+  <p class="sub">The five commands below come preinstalled. Wherever you see “avatar,” you can use HeyGen or an image with narration without HeyGen.</p>
+  <div class="tabela-wrap">
+    <table class="tabela">
+      <thead><tr><th>Command</th><th>What it does</th><th>What needs to be enabled</th></tr></thead>
+      <tbody>
+        <tr><th data-l="Command"><code>/promoavatar</code></th><td data-l="What it does">Turns one sentence into copy for several audiences. You approve the copy. This setup can't assemble the final reel yet. <a href="https://inematds.github.io/promoavatar/guia/en/" target="_blank" rel="noopener">guide</a></td><td data-l="Requires">avatar</td></tr>
+        <tr><th data-l="Command"><code>/explicavideo</code></th><td data-l="What it does">Turns a topic into an explainer video. <a href="https://inematds.github.io/explicavideos/guia/en/" target="_blank" rel="noopener">guide</a></td><td data-l="Requires">avatar and transcription</td></tr>
+        <tr><th data-l="Command"><code>/rtex</code></th><td data-l="What it does">Turns a topic into a reel that asks viewers what they think. <a href="https://inematds.github.io/rtex/guia/en/" target="_blank" rel="noopener">guide</a></td><td data-l="Requires">avatar, transcription, and the production schedule</td></tr>
+        <tr><th data-l="Command"><code>/r7ex</code></th><td data-l="What it does">Turns a topic into a reel in 7 steps. <a href="https://inematds.github.io/r7ex/guia/en/" target="_blank" rel="noopener">guide</a></td><td data-l="Requires">avatar, transcription, and the production schedule</td></tr>
+        <tr><th data-l="Command"><code>/refazvideo</code></th><td data-l="What it does">Turns a reference video into a new video in Portuguese. YouTube often blocks rented servers. If that happens, the request stops at the download step. <a href="https://inematds.github.io/refazvideo/guia/en/" target="_blank" rel="noopener">guide</a></td><td data-l="Requires">avatar and transcription</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="kicker-s">What's left out</p>
+  <p>The bot has other commands that are missing from this setup:</p>
+  <ul class="lista">
+    <li><div><strong>Require a graphics card:</strong><span>transcrever, dublar, promoavatar3, musicavideo, and rtexjp.</span></div></li>
+    <li><div><strong>Require components outside the kit:</strong><span>explicativo, curso, demo, reel, reelpromo, and reelinematds.</span></div></li>
+    <li><div><strong>Use other services:</strong><span>historia, imagem, and analisevideo.</span></div></li>
+    <li><div><strong>Still awaiting integration:</strong><span>otimizevideo and content2video.</span></div></li>
+  </ul>
+</div></section><section id="importantes"><div class="wrap">
+  <p class="kicker">Important questions</p>
+  <h2>Two questions before you install</h2>
+  <div class="questao" id="sem-susto">
+  <h3 class="q-tit"><span>1</span>Can it spend money or publish without me knowing?</h3>
+  <p class="sub">Not the way it comes. It can once you turn on the avatar and publishing. It helps to know what each one does.</p>
+  <figure class="largo m"><img src="../assets/q-desligado.jpg" alt="A finger about to flip a switch with a safety cover" loading="lazy" width="1100" height="733"></figure>
+  <div class="duas">
+    <div class="bloco">
+      <h3>Off by default</h3>
+      <ul class="lista sim">
+        <li><div><strong>Avatar, voice and transcription.</strong><span>No credits are used until you turn these features on.</span></div></li>
+        <li><div><strong>Schedules and the publishing queue.</strong><span>Nothing runs on its own. When you turn on the queue, it starts in simulation mode.</span></div></li>
+        <li><div><strong>Ports open to the internet.</strong><span>The kit opens none. You can only watch the videos on your own devices through Tailscale.</span></div></li>
+      </ul>
+    </div>
+    <div class="bloco">
+      <h3>After you turn on the avatar</h3>
+      <p>The <code>/rtex</code>, <code>/r7ex</code> and <code>/explicavideo</code> commands use HeyGen credits right away without asking again. The <code>/explicavideo</code> command can also publish to the channel you set up.</p>
+      <p class="medido">Ask your AI to test with a short video first.</p>
+    </div>
+  </div>
+  <p class="analogia"><b>Think of it like this.</b> A new house starts with the main breaker off. You turn on the power one room at a time and see what lights up.</p>
+  </div>
+
+  <div class="questao" id="sem-docker">
+  <h3 class="q-tit"><span>2</span>Will it mess up my server without Docker?</h3>
+  <p class="sub">The kit is designed to run on its own server. Its components still stay separate from the rest of the system.</p>
+  <figure class="largo m"><img src="../assets/q-docker.jpg" alt="A closed container beside the same parts assembled and neatly arranged" loading="lazy" width="1100" height="733"></figure>
+  <div class="duas">
+    <div class="bloco">
+      <h3>Where everything goes</h3>
+      <p>The tools go in their own folder, and the bot has its own user account. Everything shares the memory and CPU limits you set.</p>
+    </div>
+    <div class="bloco">
+      <h3>What changes on the system</h3>
+      <p>The installer adds common Linux programs, such as the video editor, and registers the bot's services. If your server already runs other important systems, use the kit with Docker.</p>
+    </div>
+  </div>
+  <p class="analogia"><b>Think of it like this.</b> Docker is a food truck that comes with a kitchen inside. This kit is like setting up the kitchen in a building. It's easier to work on as long as the whole building is for that kitchen.</p>
+  </div>
+</div></section><section id="precisa"><div class="wrap">
+  <p class="kicker">Before you install</p>
+  <h2>What you need and what the kit doesn't promise</h2>
+  <div class="duas">
+    <div class="bloco">
+      <h3>You need</h3>
+      <ul class="lista sim">
+        <li><div><strong>A rented server (VPS).</strong><span>It needs Ubuntu 24.04 or Debian 13, 4 processors, 8 GB of memory, and 30 GB of free disk space. No graphics card needed.</span></div></li>
+        <li><div><strong>A ChatGPT subscription with Codex.</strong><span>It generates the images even when Claude writes the text.</span></div></li>
+        <li><div><strong>A new Telegram bot.</strong><span>It's free, and your AI shows you how to create one.</span></div></li>
+        <li><div><strong>Tailscale on your phone.</strong><span>This app lets you open the videos only on your own devices.</span></div></li>
+        <li><div><strong>A HeyGen subscription if you want an avatar.</strong><span>Without it, you can use an image with narration.</span></div></li>
+      </ul>
+    </div>
+    <div class="bloco">
+      <h3>What the kit doesn't promise</h3>
+      <ul class="lista">
+        <li><div><strong>Downloading videos from YouTube.</strong><span>YouTube often blocks rented servers. This affects /refazvideo and the weather and radar routines.</span></div></li>
+        <li><div><strong>English and Spanish versions of the videos.</strong><span>The kit doesn't include the translation component.</span></div></li>
+        <li><div><strong>Putting the promoavatar reel together from start to finish.</strong><span>A component needed to put the reel together is missing. The kit's diagnostic check flags it.</span></div></li>
+      </ul>
+    </div>
+  </div>
+</div></section><section id="comecar"><div class="wrap"><div class="col">
+  <p class="kicker">In practice</p>
+  <h2>To get started, paste this prompt into your AI</h2>
+  <ol class="tres">
+    <li><p>This prompt won't work in a regular browser chat. Install and open <a href="https://developers.openai.com/codex" target="_blank" rel="noopener">Codex</a> or <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> on your computer. These AI tools can work with files and run programs. They ask for your permission.</p></li>
+    <li><p>Paste the prompt and tell the AI which server you use. If you don't have one yet, it can help you choose.</p></li>
+    <li><p>Approve the list of what will be installed and sign in when the AI asks you to.</p></li>
+  </ol>
+  <div class="pedido">
+    <div class="pedido-barra">
+      <p>This text is for the AI. You don't need to understand it. Just copy it.</p>
+      <button class="btn" id="copiar" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span id="copiarTxt">Copy the prompt</span></button>
+    </div>
+<pre id="pedidoTxt">Read the README, DECISOES.md, and instalar.sh in the repository at https://github.com/inematds/inemaccbot-vps. It installs inemaccbot and the video engines directly on a VPS without Docker. I want to install it on my server.
+
+Before changing anything, check these details with me. Which server is it, and how do you access it? Is it running Ubuntu 24.04+ or Debian 13+? How many processors does it have, and how much memory and free disk space does it have? What's already running on it? If other important systems are running on the server, recommend the Docker version (https://github.com/inematds/inemaccbot-vps-docker) and wait for my decision. If I don't have a server yet, explain how to choose one.
+
+Show me in plain language what will be installed and wait for my OK. Then follow the steps in the README in order. Stop and tell me when it's my turn to sign in to Codex, provide the token for the new Telegram bot, or send /ping to the bot so I become the owner. Never show passwords, tokens, or keys in the chat or save them outside the files specified in the README.
+
+Help me connect my phone and server through Tailscale. Set up the video link so it opens only on that network, as explained in the README.
+
+Leave avatar, voice, transcription, scheduling, and publishing turned off. When the bot responds, run the diagnostics, tell me what's running and what's still missing, and offer to turn on one feature at a time. Before turning on each feature, tell me whether it uses credits, whether it's billed per use, and whether it can publish automatically. Run a small test after each change and show me the result.
+
+At the end, list separately what was installed, what's enabled, what was tested, and what's still pending.</pre>
+  </div>
+  <span class="vh" id="aviso" role="status" aria-live="polite"></span>
+  <div class="cartoes3">
+    <div class="bloco"><h3>Just want to see how it works without installing it?</h3><p class="mut">The three animations and the tables above explain everything. There's no online version. The bot runs on your server.</p></div>
+    <div class="bloco"><h3>Where can you download it?</h3><p class="mut">The kit is free and available on GitHub at <a href="https://github.com/inematds/inemaccbot-vps" target="_blank" rel="noopener">github.com/inematds/inemaccbot-vps</a>.</p></div>
+    <div class="bloco"><h3>Are you technical?</h3><p class="mut">The <a href="https://github.com/inematds/inemaccbot-vps/blob/main/README.en.md" target="_blank" rel="noopener">README</a> has the commands and walks you through the whole process. To rebuild it from scratch, use the <a href="https://github.com/inematds/inemaccbot-vps/blob/main/PLAYBOOK.md" target="_blank" rel="noopener">playbook</a>.</p></div>
+  </div>
+</div></div></section><section id="video"><div class="wrap">
+  <p class="kicker">Video</p>
+  <h2>Would you rather watch?</h2>
+  <!-- VIDEO: the project's explicavideo goes here once published -->
+  <!-- VIDEO-PREVIEW --><p class="sub">This kit's video hasn't been made yet. It will appear here once it's published.</p>
+  <figure class="largo m"><img src="../assets/hero.jpg" alt="Preview: a woman receives a video made on the server on her phone" loading="lazy" width="1100" height="618"></figure><!-- /VIDEO-PREVIEW -->
+</div></section><section id="prova"><div class="wrap">
+  <p class="kicker">Test results</p>
+  <h2>What was tested and what still needs testing</h2>
+  <div class="numeros">
+    <div class="numero"><b>First try</b><span>The installation ran from start to finish on a clean Ubuntu 24.04 system without errors.</span></div>
+    <div class="numero"><b>31 out of 31</b><span>routines were scheduled on the server. Two actually ran.</span></div>
+    <div class="numero"><b>0</b><span>ports open to the internet while video, transcription, the queue, and the dashboard were running.</span></div>
+    <div class="numero"><b>1 video</b><span>was made on the server as a two-second test. It only shows that the video assembly software works.</span></div>
+  </div>
+  <p class="sub">The tests ran on 12 December 2026 in a container that simulated a clean system on an ARM processor. After a restart, the services came back on their own. <strong>Still to test:</strong> a rented VPS with a standard x86 processor, real logins, a HeyGen avatar, and a full video requested through Telegram.</p>
+</div></section><section id="perguntas"><div class="wrap"><div class="col">
+  <p class="kicker">Questions</p>
+  <h2>Questions before you start</h2>
+  <div class="faq">
+    <details><summary>Do I need to know how to code?</summary><p>No. You paste your request, approve it, and sign in. The AI handles the commands.</p></details>
+    <details><summary>How much does it cost?</summary><p>The kit is free. You pay for server rental and your ChatGPT subscription. HeyGen and Claude subscriptions are optional. Groq transcription is billed based on usage and is off by default.</p></details>
+    <details><summary>Codex or Claude?</summary><p>You choose with one line in the configuration. The kit uses Codex by default. If you choose Claude, it shares the usage limit with the Claude you already use on your computer. Codex still handles images.</p></details>
+    <details><summary>I already use the kit with Docker. Do I need to switch?</summary><p>No. Both use the same bot software. Run each installation with a different Telegram bot, and don't turn on the same schedules in both.</p></details>
+    <details><summary>How do I update?</summary><p>Ask your AI to run the kit update. Your settings, logins, and queues are kept.</p></details>
+  </div>
+</div></div></section><section class="fecho"><div class="wrap">
+  <h2>Would you let a server make your videos while you sleep?</h2>
+  <p>The kit is free at <a href="https://inema.club" target="_blank" rel="noopener">inema.club</a>, right on the web.</p>
+  <div class="cta"><a class="btn" href="#comecar">Go to the prompt</a></div>
+</div></section>
+
+</main><footer><div class="wrap">
+  <nav aria-label="Footer">
+    <span>inemaccbot-vps · INEMA kit</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <a href="https://github.com/inematds/inemaccbot-vps" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+  <button class="tema" id="tema" type="button">Light theme</button>
+</div></footer>
+<script>
+(function(){
+  
+  var K='inemaccbot-vps-theme', b=document.body, t=document.getElementById('tema');
+  function rot(){ t.textContent = b.classList.contains('light') ? 'Dark theme' : 'Light theme'; }
+  try{ if(localStorage.getItem(K)==='light') b.classList.add('light'); }catch(e){}
+  rot();
+  t.addEventListener('click',function(){
+    var l=b.classList.toggle('light'); rot();
+    try{ localStorage.setItem(K, l?'light':'dark'); }catch(e){}
+  });
+
+  
+  var bt=document.getElementById('copiar'), lb=document.getElementById('copiarTxt'),
+      tx=document.getElementById('pedidoTxt'), av=document.getElementById('aviso'), orig=lb.textContent, timer;
+  function ok(){ lb.textContent='Copied'; av.textContent='Prompt copied.'; clearTimeout(timer);
+    timer=setTimeout(function(){ lb.textContent=orig; av.textContent=''; },2500); }
+  function falhou(){ lb.textContent='Select the text and copy it'; var r=document.createRange(); r.selectNodeContents(tx);
+    var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+  function direto(){
+    var a=document.createElement('textarea'); a.value=tx.textContent; a.setAttribute('readonly','');
+    a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select();
+    var feito=false; try{ feito=document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(a); return feito;
+  }
+  bt.addEventListener('click',function(){
+    if(direto()){ ok(); return; }
+    var resolvido=false;
+    function fim(f){ return function(){ if(!resolvido){ resolvido=true; f(); } }; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      try{ navigator.clipboard.writeText(tx.textContent).then(fim(ok), fim(falhou)); }catch(e){ fim(falhou)(); }
+      setTimeout(fim(falhou),1500);   
+    }else{ falhou(); }
+  });
+})();
+</script>
+<script>
+
+(function(){
+  var reduz=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var MOVE=650, PAUSA_FIM=1600;
+  var LBL={pausar:'Pause',repetir:'Replay'};
+  var diags=[].slice.call(document.querySelectorAll('[data-diag]')).map(function(el){
+    var svg=el.querySelector('svg'),nds=[].slice.call(svg.querySelectorAll('.nd')),tok=svg.querySelector('.tok'),ring=svg.querySelector('.ring'),ping=svg.querySelector('[data-ping]'),btn=el.querySelector('[data-btn]');
+    var pts=nds.map(function(n){var m=/translate\(([\d.]+),([\d.]+)\)/.exec(n.getAttribute('transform'));return{x:+m[1],y:+m[2]+28,dw:+(n.getAttribute('data-dwell')||900),ck:(n.getAttribute('data-checks')||'').split('|').filter(Boolean),pref:n.getAttribute('data-pref')||''}});
+    var tl=[],acc=0;pts.forEach(function(p,i){if(i>0){tl.push({k:'m',a:i-1,b:i,t0:acc,t1:acc+MOVE});acc+=MOVE}tl.push({k:'d',i:i,t0:acc,t1:acc+p.dw});acc+=p.dw});
+    var d={el:el,nds:nds,tok:tok,ring:ring,ping:ping,btn:btn,pts:pts,tl:tl,total:acc+PAUSA_FIM,t:0,vis:false,play:!reduz,fim:false};
+    btn.onclick=function(){if(d.fim||reduz){d.t=0;d.fim=false;d.play=true}else d.play=!d.play;btn.textContent=d.play?LBL.pausar:LBL.repetir;if(reduz&&d.play)reduzFinal(d,true);kick()};
+    if(reduz){btn.textContent=LBL.repetir;reduzFinal(d)}else desenha(d,0);
+    return d});
+  function reduzFinal(d,toca){if(toca){d.play=true;return}var p=d.pts[d.pts.length-1];d.nds.forEach(function(n){n.classList.add('on')});d.tok.setAttribute('cx',p.x);d.tok.setAttribute('cy',p.y);d.ping.textContent='';d.play=false}
+  function ease(x){return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2}
+  function desenha(d,t){
+    var seg=null;for(var i=0;i<d.tl.length;i++){if(t>=d.tl[i].t0&&t<d.tl[i].t1){seg=d.tl[i];break}}
+    var x,y,ativo,txt='',anel=0;
+    if(!seg){var p=d.pts[d.pts.length-1];x=p.x;y=p.y;ativo=d.pts.length-1}
+    else if(seg.k==='m'){var a=d.pts[seg.a],b=d.pts[seg.b],f=ease((t-seg.t0)/(seg.t1-seg.t0));x=a.x;y=a.y+(b.y-a.y)*f;ativo=seg.a}
+    else{var q=d.pts[seg.i];x=q.x;y=q.y;ativo=seg.i;if(q.ck.length){var fr=(t-seg.t0)/(seg.t1-seg.t0),k=Math.min(q.ck.length-1,Math.floor(fr*q.ck.length));txt=q.pref+' '+q.ck[k];anel=(fr*q.ck.length)%1}}
+    d.nds.forEach(function(n,j){n.classList.toggle('on',j<=ativo)});
+    d.tok.setAttribute('cx',x);d.tok.setAttribute('cy',y);
+    d.ring.setAttribute('cx',x);d.ring.setAttribute('cy',y);d.ring.setAttribute('r',10+anel*22);d.ring.style.opacity=anel?(1-anel)*.8:0;
+    d.ping.textContent=txt;
+  }
+  var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){diags.forEach(function(d){if(d.el===e.target)d.vis=e.isIntersecting})});kick()},{threshold:.15}):null;
+  diags.forEach(function(d){if(io)io.observe(d.el);else d.vis=true});
+  var rodando=false,ult=0;
+  function kick(){if(!rodando&&diags.some(function(d){return d.vis&&d.play})){rodando=true;ult=performance.now();requestAnimationFrame(loop)}}
+  function loop(now){var dt=Math.min(64,now-ult);ult=now;var algum=false;
+    diags.forEach(function(d){if(!d.vis||!d.play)return;algum=true;d.t+=dt;if(d.t>=d.total){d.t=0}desenha(d,d.t)});
+    if(algum)requestAnimationFrame(loop);else rodando=false}
+  kick();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+"""inema-gerar — escreve em gerado/ tudo que depende desta máquina: cópias ajustadas dos motores, catálogos
+do bot e as unidades systemd. Roda como o usuário da instalação; quem copia para /etc é o instalar.sh.
+Todas as unidades recebem o MESMO ambiente (binds, variáveis, PATH, slice): timer é outra unidade, com
+outro namespace, e sem isso perderia os substitutos."""
+import os, re, shutil, subprocess, sys
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent.parent
+P, H = RAIZ.parent, Path.home()
+G, FERR = RAIZ / 'gerado', Path(os.environ.get('INEMA_FERRAMENTAS', '/opt/inemaccbot-vps'))
+U, USUARIO = G / 'unidades', os.environ.get('USER') or H.name
+HOME_FIXO = re.compile(r'/home/[A-Za-z0-9_.-]+(?=/(projetos|\.cache|\.npm-global)/)')
+PLAYWRIGHT_FIXO = re.compile(r'/home/[A-Za-z0-9_.-]+/\.npm-global/lib/node_modules/playwright')
+
+
+def env_caixa():
+    d = {}
+    for l in (RAIZ / '.env').read_text().splitlines():
+        m = re.match(r'([A-Z0-9_]+)=(.*)$', l)
+        if m:
+            d[m[1]] = m[2].strip().strip('\'"')
+    return d
+
+
+def navegador(prefixo, nome):
+    achados = [p for p in (H / '.cache/ms-playwright').glob(f'{prefixo}-*/*/{nome}') if os.access(p, os.X_OK)]
+    if not achados:
+        sys.exit(f'ERRO: navegador {prefixo} não encontrado em ~/.cache/ms-playwright (rode o instalar.sh)')
+    return str(max(achados, key=lambda p: int(p.parts[-3].rsplit('-', 1)[1])))
+
+
+def alvo(p):
+    """O systemd precisa que o destino do bind exista; arquivo novo fica fora do git do motor."""
+    if p.exists():
+        return
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.touch()
+    r = subprocess.run(['git', '-C', str(p.parent), 'rev-parse', '--show-toplevel'], capture_output=True, text=True)
+    if r.returncode == 0 and Path(r.stdout.strip()) != RAIZ:
+        ex = Path(r.stdout.strip()) / '.git/info/exclude'
+        ex.parent.mkdir(exist_ok=True)
+        with ex.open('a') as f:
+            f.write(f'/{p.relative_to(r.stdout.strip())}\n')
+
+
+def main():
+    env = env_caixa()
+    try:
+        cpus = float(env.get('MOTORES_CPUS') or 3)
+        assert cpus > 0
+    except (ValueError, AssertionError):
+        sys.exit(f"ERRO no .env: MOTORES_CPUS={env['MOTORES_CPUS']} não é um número (use ponto: 3.0)")
+    if not re.fullmatch(r'[1-9]\d*[KMGT]', env.get('MOTORES_MEMORIA') or '6G'):
+        sys.exit(f"ERRO no .env: MOTORES_MEMORIA={env['MOTORES_MEMORIA']} inválido (ex.: 6G)")
+    shutil.rmtree(G, ignore_errors=True)
+    U.mkdir(parents=True)
+    shell, chrome = navegador('chromium_headless_shell', '*headless*shell'), navegador('chromium', 'chrome')
+    S, binds = RAIZ / 'substitutos', []
+
+    def bind(origem, destino):
+        alvo(P / destino if not str(destino).startswith('/') else Path(destino))
+        binds.append((Path(origem), P / destino))
+
+    for base in ('explicavideos/engine', 'rtex/heygen', 'r7ex/heygen'):
+        # a cópia do estúdio sai do clone aqui, e não por bind: dentro do serviço aquele caminho já é o substituto
+        estudio = G / (base.replace('/', '-') + '-heygen-studio.mjs')
+        estudio.write_text(HOME_FIXO.sub(str(H), (P / base / 'heygen-studio.mjs').read_text()))
+        bind(S / 'heygen-api.mjs', f'{base}/heygen-studio.mjs')
+        bind(estudio, f'{base}/heygen-studio.original-vps.mjs')
+        bind(S / 'heygen-creditos.mjs', f'{base}/heygen-creditos.mjs')
+        bind(S / 'heygen-baixar-vps.mjs', f'{base}/heygen-estudio-baixar.mjs')
+    for nome in ('produce_blocks.py', 'check_layouts.py'):   # gravam o navegador por cima do ambiente
+        t = (P / 'explicavideos/engine' / nome).read_text()
+        novo, n = re.subn(r"(['\"]HYPERFRAMES_BROWSER_PATH['\"]\s*:\s*)(['\"]).*?\2", lambda m: m[1] + repr(shell), t)
+        if not n:
+            print(f'aviso: {nome} não fixa mais o navegador; segue o original', file=sys.stderr)
+            continue
+        (G / nome).write_text(novo)
+        bind(G / nome, f'explicavideos/engine/{nome}')
+    for p in ('rtex/bin', 'r7ex/bin', 'refazvideo/ferramentas'):
+        bind(S / 'enviar-bot.mjs', f'{p}/enviar_bot_v3.mjs')
+    telas = P / 'refazvideo/ferramentas/telas_pt/render.mjs'
+    (G / 'telas-render.mjs').write_text(PLAYWRIGHT_FIXO.sub(f'{P}/inemaccbot/node_modules/playwright', telas.read_text()))
+    bind(G / 'telas-render.mjs', telas.relative_to(P))
+    bind(S / 'gen-imagem-codex.py', 'promoavatar/scripts/gen-imagem.py')
+    bind(S / 'gen-imagem-codex.py', H / '.claude/skills/reel-edita-inema/scripts/gen-imagem.py')
+    bind(S / 'baixar-vps.py', 'inemavox/baixar_v1.py')
+    bind(S / 'transcrever-vps.py', 'inemavox/transcrever_v1.py')
+    subprocess.run([sys.executable, RAIZ / 'libexec/inema-catalogos'], check=True)
+    for n in ('fluxos', 'skills'):
+        bind(G / f'{n}.vps.json', f'inemaccbot/config/{n}.json')
+
+    vaga = RAIZ / 'libexec/inema-vaga'
+    fixas = {
+        'HOME': H, 'TZ': env.get('TZ') or 'America/Sao_Paulo', 'LANG': 'C.UTF-8', 'DISPLAY': ':99',
+        'PATH': f'{RAIZ}/libexec:{FERR}/venv/bin:{FERR}/node/bin:/usr/local/bin:/usr/bin:/bin',
+        'CODEX_BIN': f'{FERR}/node/bin/codex', 'CLAUDE_BIN': RAIZ / 'libexec/claude',
+        'HYPERFRAMES_BROWSER_PATH': shell, 'HEYGEN_CHROME': chrome, 'HEYGEN_CONFIG_DIR': H / '.heygen',
+        'HEYGEN_ENV_PATH': H / '.config/inema/.env', 'GROQ_ENV_PATH': H / '.config/inema/.env',
+        'GPU_FILA': vaga, 'R7X_GPU_FILA': vaga, 'VAGA_CMD': vaga, 'V3_SCRIPTS_DIR': RAIZ / 'libexec',
+        'EXPLICA_TRANSCRITOR': 'residente',
+    }
+    props = [f'User={USUARIO}', 'Slice=inemavps.slice', 'NoNewPrivileges=yes', f'EnvironmentFile={RAIZ}/.env']
+    props += [f'Environment={k}={v}' for k, v in fixas.items()]
+    props += [f'BindReadOnlyPaths={o}:{d}' for o, d in binds]
+    (G / 'propriedades').write_text('\n'.join(props) + '\n')
+    comum = '\n'.join(props)
+
+    def unidade(nome, desc, corpo, deps='', instala=True):
+        fim = '\n[Install]\nWantedBy=multi-user.target\n' if instala else ''
+        (U / nome).write_text(f'# gerado por inema-gerar; não editar\n[Unit]\nDescription={desc}\n{deps}\n[Service]\n{comum}\n{corpo}\n{fim}')
+
+    amb = f'. {H}/.local/state/inema-motores/ambiente.sh; exec'
+    laco = 'Restart=always\nRestartSec=5'
+    (U / 'inemavps.slice').write_text(
+        f"[Unit]\nDescription=Teto do inemaccbot e dos motores\n[Slice]\nMemoryMax={env.get('MOTORES_MEMORIA') or '6G'}\n"
+        f"CPUQuota={int(cpus * 100)}%\n")
+    unidade('inema-preparar.service', 'inemaccbot: ambiente, dependências e build',
+            f'Type=oneshot\nRemainAfterExit=yes\nTimeoutStartSec=1800\nExecStart={RAIZ}/libexec/inema-preparar',
+            'After=network-online.target\nWants=network-online.target')
+    unidade('inema-tela.service', 'inemaccbot: tela virtual :99',
+            f'ExecStart=/usr/bin/Xvfb :99 -screen 0 1920x1080x24 -nolisten tcp\n{laco}')
+    dep = 'Requires=inema-preparar.service\nAfter=inema-preparar.service inema-tela.service\nWants=inema-tela.service'
+    # sem token o bot é pulado (não entra em laço): dois processos no mesmo token derrubam os dois
+    unidade('inemaccbot.service', 'inemaccbot: bot do Telegram',
+            f"WorkingDirectory={P}/inemaccbot\nExecCondition=/usr/bin/grep -qE '^BOT_TOKEN=[^[:space:]]+' {P}/inemaccbot/.env\n"
+            f"ExecStart=/bin/bash -c '{amb} node dist/index.js'\nKillSignal=SIGTERM\nTimeoutStopSec=120\nRestart=on-failure\nRestartSec=30", dep)
+    pub = P / 'inemaccbot/state/publico'
+    pub.mkdir(parents=True, exist_ok=True)
+    pv, px = env.get('PORTA_VIDEOS') or '8202', env.get('PORTA_X3') or '8090'
+    unidade('inema-videos.service', 'inemaccbot: vídeos prontos (só 127.0.0.1)',
+            f'ExecStart={FERR}/venv/bin/python3 -m http.server {pv} --bind 127.0.0.1 --directory {pub}\n{laco}')
+    if env.get('WHISPER_GROQ') == '1':
+        unidade('inema-whisper.service', 'inemaccbot: transcrição Groq (127.0.0.1:7871)',
+                f'ExecStart={RAIZ}/libexec/inema-whisper-groq --porta 7871\n{laco}')
+    if env.get('X3') == '1':
+        unidade('inema-x3.service', 'yt-pub-x3: fila de publicação',
+                f"WorkingDirectory={P}/yt-pub-x3\nExecStart=/bin/bash -c '{amb} python3 hub.py'\n{laco}", dep)
+        unidade('inema-painel.service', 'yt-pub-x3: painel (só 127.0.0.1)',
+                f"WorkingDirectory={P}/yt-pub-x3\nExecStart=/bin/bash -c '{amb} python3 dashboard/server.py {px}'\n{laco}", dep)
+    unidade('inema-horario@.service', 'inemaccbot: rotina %i',
+            f'Type=oneshot\nTimeoutStartSec=6h\nExecStart={RAIZ}/libexec/inema-timer %i', dep, instala=False)
+    ligados = {x for x in env.get('MOTORES_TIMERS', '').split(',') if x}
+    if ligados & {'clima', 'todos', 'clima-publicacoes'} and env.get('X3') != '1':
+        print('aviso: os horários do clima pedem X3=1 (a fila); sem ela o clima-publicacoes falha a cada minuto', file=sys.stderr)
+    dias = dict(zip('0123456', 'Sun Mon Tue Wed Thu Fri Sat'.split()))
+    for l in (RAIZ / 'exemplos/horarios').read_text().splitlines():
+        c = l.split()
+        if len(c) < 9 or c[0].startswith('#') or not ligados & {'todos', c[6], c[7]}:
+            continue
+        m, h, _, _, d = c[:5]
+        d = '..'.join(dias[x] for x in d.split('-')) + ' ' if d != '*' else ''
+        m = '0' + m[1:] if m.startswith('*/') else m.zfill(2) if m != '*' else m
+        (U / f'inema-horario-{c[7]}.timer').write_text(
+            f"# gerado por inema-gerar; não editar\n[Unit]\nDescription=inemaccbot: horário {c[7]}\n[Timer]\nOnCalendar={d}*-*-* {h if h == '*' else h.zfill(2)}:{m}:00 {fixas['TZ']}\n"
+            f'Unit=inema-horario@{c[7]}.service\n[Install]\nWantedBy=timers.target\n')
+    print(f'gerado: {len(list(U.iterdir()))} unidades, {len(binds)} substituições')
+
+
+main()

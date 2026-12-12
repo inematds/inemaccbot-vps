@@ -1,0 +1,8 @@
+#!/bin/sh
+# Caixa com CAIXA_MOTOR=codex: tudo roda pelo Codex (02/12/2026). O claude-caixa.sh
+# chama este arquivo no lugar do Claude Code só para duas coisas: o boot do inemaccbot exige que
+# CLAUDE_BIN exista, e qualquer script que ainda chame `claude -p` direto falha
+# ALTO, com nome e motivo, em vez de sumir em silêncio.
+echo "claude desativado nesta instalação (CAIXA_MOTOR=codex). Chamado com: $*" >&2
+echo "Troque o motor desse passo para codex (ia.yaml / CRITICO_MOTOR / MOTOR_PADRAO) ou ponha CAIXA_MOTOR=claude no .env e rode sudo inema-vps aplicar." >&2
+exit 127
