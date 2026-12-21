@@ -2,6 +2,16 @@
  "versao": 1,
  "videos": [
   {
+   "id": "wg7TRc61DTs",
+   "tipo": "explicativo",
+   "formato": "16:9",
+   "idioma": "pt",
+   "titulo": "Peça o vídeo no Telegram com o seu PC desligado: instale o inemaccbot direto na sua VPS, sem Docke",
+   "data": "2026-12-21",
+   "canal": "",
+   "fonte": "auto"
+  },
+  {
    "id": "7MjXbCTSFxs",
    "tipo": "short",
    "formato": "9:16",
