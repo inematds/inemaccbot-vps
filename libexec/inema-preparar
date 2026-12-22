@@ -6,7 +6,7 @@ M="${CAIXA_MOTOR:-codex}"; case "$M" in claude|codex) ;; *) echo "CAIXA_MOTOR=$M
 {
   echo "export MOTOR_PADRAO=$M INEMA_TRADUCAO_MOTOR=$M CRITICO_MOTOR=$M"
   if [ "$M" = claude ]; then
-    echo "export INEMA_TRADUCAO_MODELO=${INEMA_TRADUCAO_MODELO_CLAUDE:-claude-sonnet-5-5} CRITICO_MODELO=${CRITICO_MODELO_CLAUDE:-claude-opus-5-5}"
+    echo "export INEMA_TRADUCAO_MODELO=${INEMA_TRADUCAO_MODELO_CLAUDE:-claude-sonnet-5-6} CRITICO_MODELO=${CRITICO_MODELO_CLAUDE:-claude-opus-5-6}"
     echo "export INEMA_TRADUCAO_CLAUDE_DIR=$HOME/.claude"
   else
     echo "export INEMA_TRADUCAO_MODELO=${INEMA_TRADUCAO_MODELO:-gpt-6.2-sol} CRITICO_MODELO=${CRITICO_MODELO:-gpt-6.2-sol}"

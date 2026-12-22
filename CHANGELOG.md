@@ -2,6 +2,9 @@
 
 Versão em `VERSION`, formato `X.XX.YY`.
 
+## 0.2.1 — 22/12/2026
+- Claude: Opus 5.5 → 5.6 e Sonnet 5.5 → 5.6 nos exemplos (`caixa.env`, `modelos.env`) e no padrão do `inema-preparar`. Os dois respondem no Claude Code 2.1.337, a versão que o `instalar.sh` instala. Caixa já instalada: trocar no próprio `.env`.
+
 ## 0.2.0 — 12/12/2026
 - **`/content2video`**: entra nos clones; o vídeo de encerramento vem em `recursos/content2video` e o `instalar.sh` põe no lugar.
 - **`/transcrever`**: vídeo ou áudio vira texto pelo Groq. Só aparece no bot com `WHISPER_GROQ=1`. Limite: cerca de 1h20 por arquivo.
