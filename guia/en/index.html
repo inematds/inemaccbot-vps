@@ -390,7 +390,7 @@
     <a class="pro" href="https://inema.pro" target="_blank" rel="noopener">PRO</a>
   </span>
   <nav class="menu" aria-label="Sections">
-    <a href="#jeitos">What gets installed</a><a href="#dentro">Commands</a><a href="#importantes">Questions</a><a href="#comecar">In practice</a><a href="#prova">Test results</a>
+    <a href="#jeitos">What gets installed</a><a href="#dentro">Commands</a><a href="#importantes">Questions</a><a href="#kit">What’s in the kit</a><a href="#comecar">In practice</a><a href="#prova">Test results</a>
   </nav>
   <span class="lang" aria-label="Language">
     <a href="../">PT</a>
@@ -421,7 +421,7 @@
 </div></header>
 
 <main><section id="resumo"><div class="wrap"><div class="col">
-  <p class="kicker">In one sentence</p>
+  <p class="kicker">What this kit is for</p>
   <p class="frase"><strong>You install inemaccbot, INEMA's video bot, directly on a rented server. Then you can request videos through Telegram even when your computer is off.</strong></p>
   <p class="kicker-s">What is a VPS?</p>
   <p>A VPS is a computer you rent by the month. It stays on all the time in a data center. You never see the machine. You access it over the internet. It's like renting a kitchen that never closes instead of cooking at home.</p>
@@ -668,7 +668,37 @@
       </ul>
     </div>
   </div>
-</div></section><section id="comecar"><div class="wrap"><div class="col">
+</div></section><section id="kit"><div class="wrap">
+<p class="kicker">What’s in the kit</p>
+<h2>Everything you get, in one list</h2>
+<p class="sub">This kit helps you install INEMA's video bot on a rented server and request videos through Telegram even when your computer is off. You get everything in the list below. The components run on your server, and you manage them from the terminal. You cover the cost of server rental, subscriptions, and paid transcription.</p>
+<div class="duas">
+<div class="bloco">
+<h3>Main components</h3>
+<ul class="lista sim">
+<li><div><strong>Installer</strong><span>downloads the bot, video engines, and tools and sets them up as services. If you run it again, it keeps your sign-ins and queues.</span></div></li>
+<li><div><strong>Control command</strong><span>shows what's running and what still needs setup, applies changes, runs updates, opens logs, and stops everything.</span></div></li>
+<li><div><strong>Talking avatar</strong><span>requests an avatar video from HeyGen or, if you skip HeyGen, combines an image you provide with narration.</span></div></li>
+<li><div><strong>Narration</strong><span>turns text into speech without a graphics card, using a Microsoft voice, a local voice, or a paid service.</span></div></li>
+<li><div><strong>Transcription</strong><span>turns speech into text through Groq, a pay-per-use service. It starts out disabled and requires your own API key.</span></div></li>
+<li><div><strong>Images from Codex</strong><span>creates images for promoavatar using your ChatGPT subscription and crops them to the requested size.</span></div></li>
+<li><div><strong>Telegram delivery</strong><span>sends the finished video to your chat with the bot and tries sending a smaller copy if the file is too large.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>What’s included</h3>
+<ul class="lista sim">
+<li><div><strong>Preset schedules</strong><span>lists the routines for weather, news radar, and reel production. They all start out disabled.</span></div></li>
+<li><div><strong>Configuration files</strong><span>include commented settings for the bot, avatar, voice, AI models, and memory limit.</span></div></li>
+<li><div><strong>Sound effects</strong><span>generates short sounds on the server for explainer videos, including impacts, clicks, and transitions.</span></div></li>
+<li><div><strong>Closing clips</strong><span>add the INEMA.CLUB call to action at the end of videos made from a link, in either portrait or landscape format.</span></div></li>
+<li><div><strong>Playbook (in Portuguese)</strong><span>explains how the kit was put together and includes ready-to-use prompts so your AI can rebuild or adapt it.</span></div></li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section id="comecar"><div class="wrap"><div class="col">
   <p class="kicker">In practice</p>
   <h2>To get started, paste this prompt into your AI</h2>
   <ol class="tres">

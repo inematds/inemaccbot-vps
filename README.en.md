@@ -31,6 +31,28 @@ Prefer to run everything in a container? Use [`inemaccbot-vps-docker`](https://g
 - A **new** bot from @BotFather. Using the same token on two machines makes both installations stop working.
 - For a talking avatar, a HeyGen subscription.
 
+## What’s in the kit
+
+This kit helps you install INEMA's video bot on a rented server and request videos through Telegram even when your computer is off. Here’s what you get:
+
+**Main components**
+
+- **[Installer](instalar.sh)**: downloads the bot, video engines, and tools and sets them up as services. If you run it again, it keeps your sign-ins and queues.
+- **[Control command](inema)**: shows what's running and what still needs setup, applies changes, runs updates, opens logs, and stops everything.
+- **[Talking avatar](substitutos/heygen-api.mjs)**: requests an avatar video from HeyGen or, if you skip HeyGen, combines an image you provide with narration.
+- **[Narration](libexec/inema-voz)**: turns text into speech without a graphics card, using a Microsoft voice, a local voice, or a paid service.
+- **[Transcription](libexec/inema-whisper-groq)**: turns speech into text through Groq, a pay-per-use service. It starts out disabled and requires your own API key.
+- **[Images from Codex](substitutos/gen-imagem-codex.py)**: creates images for promoavatar using your ChatGPT subscription and crops them to the requested size.
+- **[Telegram delivery](substitutos/enviar-bot.mjs)**: sends the finished video to your chat with the bot and tries sending a smaller copy if the file is too large.
+
+**What’s included**
+
+- **[Preset schedules](exemplos/horarios)**: lists the routines for weather, news radar, and reel production. They all start out disabled.
+- **[Configuration files](exemplos)**: include commented settings for the bot, avatar, voice, AI models, and memory limit.
+- **[Sound effects](libexec/inema-efeitos)**: generates short sounds on the server for explainer videos, including impacts, clicks, and transitions.
+- **[Closing clips](recursos/content2video)**: add the INEMA.CLUB call to action at the end of videos made from a link, in either portrait or landscape format.
+- **[Playbook (in Portuguese)](PLAYBOOK.md)**: explains how the kit was put together and includes ready-to-use prompts so your AI can rebuild or adapt it.
+
 ## The process from start to finish
 
 Who does each step: 🧠 you · ⚙️ script.

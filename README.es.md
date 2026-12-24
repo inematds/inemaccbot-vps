@@ -31,6 +31,28 @@ sistema (systemd), con la **suscripción** de Codex o Claude Code. No hay ningun
 - Un bot **nuevo** de @BotFather. Si usas el mismo token en dos máquinas, se caen las dos.
 - Para el avatar parlante, una suscripción de HeyGen.
 
+## Qué incluye el kit
+
+Este kit te ayuda a instalar el bot de video de INEMA en un servidor alquilado y a pedir videos por Telegram incluso con tu computadora apagada. Para eso, recibes lo siguiente:
+
+**Las piezas principales**
+
+- **[Instalador](instalar.sh)**: descarga el bot, los motores de video y las herramientas, y crea los servicios. Si lo vuelves a ejecutar, conserva las sesiones y las colas.
+- **[Comando de control](inema)**: muestra qué está en marcha y qué falta, aplica cambios, actualiza, abre los registros y detiene todo.
+- **[Avatar parlante](substitutos/heygen-api.mjs)**: le pide a HeyGen el video del avatar o, si no usas HeyGen, combina una imagen tuya con narración.
+- **[Narración](libexec/inema-voz)**: convierte texto en audio sin tarjeta gráfica, con una voz de Microsoft, una voz local o un servicio de pago.
+- **[Transcripción](libexec/inema-whisper-groq)**: convierte la voz en texto con Groq, un servicio que cobra por uso. Viene desactivada y requiere tu propia clave.
+- **[Imágenes con Codex](substitutos/gen-imagem-codex.py)**: crea las imágenes de promoavatar con tu suscripción de ChatGPT y las recorta al tamaño solicitado.
+- **[Entrega por Telegram](substitutos/enviar-bot.mjs)**: te envía el video terminado en tu conversación con el bot e intenta enviar una versión más liviana si el archivo es demasiado grande.
+
+**Qué incluye**
+
+- **[Horarios preconfigurados](exemplos/horarios)**: enumera las rutinas de clima, radar de noticias y producción de reels. Todas vienen desactivadas.
+- **[Fichas de configuración](exemplos)**: incluyen los ajustes del bot, el avatar, la voz, los modelos de IA y el límite de memoria, con comentarios que los explican.
+- **[Efectos de sonido](libexec/inema-efeitos)**: generan en el servidor los sonidos cortos que se usan en los videos explicativos, como impactos, clics y transiciones.
+- **[Videos de cierre](recursos/content2video)**: cierran con la invitación de INEMA.CLUB los videos creados a partir de un enlace, en formato vertical u horizontal.
+- **[Playbook (en portugués)](PLAYBOOK.md)**: explica cómo se armó el kit e incluye instrucciones listas para que tu IA lo reconstruya o lo adapte.
+
 ## El proceso, de principio a fin
 
 Quién hace cada paso: 🧠 tú · ⚙️ script.

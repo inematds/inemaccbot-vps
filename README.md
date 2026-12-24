@@ -31,6 +31,28 @@ Prefere tudo dentro de um contêiner? Use o [`inemaccbot-vps-docker`](https://gi
 - Um bot **novo** do @BotFather. O mesmo token em duas máquinas derruba as duas.
 - Para o avatar falante: assinatura do HeyGen.
 
+## O que vem no kit
+
+Este kit serve para você instalar o bot de vídeo da INEMA num servidor alugado e pedir vídeos pelo Telegram mesmo com o seu computador desligado. Para isso, você recebe:
+
+**As peças principais**
+
+- **[Instalador](instalar.sh)**: baixa o bot, os motores de vídeo e as ferramentas, e cria os serviços; se você repetir, preserva logins e filas.
+- **[Comando de controle](inema)**: mostra o que está no ar e o que falta, aplica mudanças, atualiza, abre os registros e para tudo.
+- **[Avatar falante](substitutos/heygen-api.mjs)**: pede o vídeo do avatar ao HeyGen ou, sem HeyGen, junta uma imagem sua com narração.
+- **[Narração](libexec/inema-voz)**: transforma texto em áudio sem placa de vídeo, com voz da Microsoft, voz local ou serviço pago.
+- **[Transcrição](libexec/inema-whisper-groq)**: passa a fala para texto pelo Groq, um serviço pago por uso; vem desligada e pede uma chave sua.
+- **[Imagens pelo Codex](substitutos/gen-imagem-codex.py)**: cria as imagens do promoavatar com a sua assinatura do ChatGPT e corta no tamanho pedido.
+- **[Entrega no Telegram](substitutos/enviar-bot.mjs)**: manda o vídeo pronto na sua conversa com o bot e tenta uma cópia menor quando o arquivo é grande.
+
+**O que vem junto**
+
+- **[Horários prontos](exemplos/horarios)**: lista as rotinas de clima, radar de notícias e produção de reels; todas começam desligadas.
+- **[Fichas de configuração](exemplos)**: trazem os ajustes comentados do bot, do avatar, da voz, dos modelos de IA e do limite de memória.
+- **[Efeitos sonoros](libexec/inema-efeitos)**: gera no servidor os sons curtos usados nos vídeos explicativos, como impacto, clique e transição.
+- **[Vídeos de encerramento](recursos/content2video)**: fecham com a chamada do INEMA.CLUB os vídeos feitos a partir de um link, em pé ou deitado.
+- **[Playbook](PLAYBOOK.md)**: explica como o pacote foi montado e traz pedidos prontos para a sua IA reconstruir ou adaptar.
+
 ## O processo, do início ao fim
 
 Quem faz: 🧠 você · ⚙️ script.
