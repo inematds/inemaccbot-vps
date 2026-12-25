@@ -31,6 +31,14 @@ Prefere tudo dentro de um contêiner? Use o [`inemaccbot-vps-docker`](https://gi
 - Um bot **novo** do @BotFather. O mesmo token em duas máquinas derruba as duas.
 - Para o avatar falante: assinatura do HeyGen.
 
+## Quanto custa
+
+O guia e o kit são gratuitos. Você paga o servidor alugado e a assinatura do ChatGPT com Codex. O avatar pede HeyGen e gasta créditos a cada vídeo. A transcrição, usada em quase todos os comandos de vídeo, é cobrada por uso no Groq. Confira os preços nos sites oficiais.
+
+- **🧠 IA:** Escreve os textos e cria as imagens dos vídeos. Gasta o limite do ChatGPT com Codex. Se você ligar o Claude, o texto gasta o limite dele e a imagem segue no Codex.
+- **⚙️ Programa, sem IA:** O bot, a fila, os horários, os efeitos sonoros e a montagem rodam no seu servidor, sem placa de vídeo e sem gastar IA.
+- **🔌 Serviço externo:** HeyGen gasta créditos do plano ou saldo pré-pago. Groq cobra por uso. ElevenLabs e Fish Audio são vozes pagas opcionais. A voz Edge, da Microsoft, é grátis.
+
 ## O que vem no kit
 
 Este kit serve para você instalar o bot de vídeo da INEMA num servidor alugado e pedir vídeos pelo Telegram mesmo com o seu computador desligado. Para isso, você recebe:

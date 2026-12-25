@@ -645,7 +645,29 @@
   </div>
   <p class="analogia"><b>Think of it like this.</b> Docker is a food truck that comes with a kitchen inside. This kit is like setting up the kitchen in a building. It's easier to work on as long as the whole building is for that kitchen.</p>
   </div>
-</div></section><section id="precisa"><div class="wrap">
+</div></section><section id="custos"><style>#custos .cu-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:24px}#custos .cu-c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;min-width:0}#custos .cu-c h3{margin:0 0 8px;font-size:1.05rem}#custos .cu-c p{margin:0;color:var(--mut)}#custos .cu-t{margin-top:24px;border:1px solid var(--line);border-radius:14px;overflow:hidden}#custos table{width:100%;min-width:0;border-collapse:collapse;margin:0}#custos th,#custos td{text-align:left;vertical-align:top;padding:12px 14px;border:0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}#custos tr:last-child td{border-bottom:0}#custos td:nth-child(n+3){color:var(--mut)}#custos .cu-n{margin-top:16px;color:var(--mut)}@media(max-width:640px){#custos tr:first-child{display:none}#custos tr{display:block;padding:12px 14px;border-bottom:1px solid var(--line)}#custos tr:last-child{border-bottom:0}#custos td{display:block;padding:2px 0;border:0}#custos td:first-child{font-weight:700}#custos td:nth-child(n+3)::before{content:attr(data-l) ': ';font-weight:600}}#custos code{display:inline-block;max-width:100%;overflow-wrap:anywhere}</style><div class="wrap">
+<p class="kicker">How much it costs</p>
+<h2>What’s free and what uses AI</h2>
+<p class="sub">The guide and the kit are free. You pay for the rented server and the ChatGPT subscription with Codex. The avatar requires HeyGen and uses credits for each video. Transcription, used in almost every video command, is billed by usage on Groq. Check the prices on the official websites.</p>
+<div class="cu-g">
+<div class="cu-c"><h3>🧠 AI</h3><p>Writes the text and creates the images for the videos. Uses your ChatGPT with Codex limit. If you turn on Claude, the text uses Claude's limit and the images stay on Codex.</p></div>
+<div class="cu-c"><h3>⚙️ Software, no AI</h3><p>The bot, the queue, the schedules, the sound effects, and the assembly run on your server, with no graphics card and without using AI.</p></div>
+<div class="cu-c"><h3>🔌 External service</h3><p>HeyGen uses plan credits or prepaid balance. Groq bills by usage. ElevenLabs and Fish Audio are optional paid voices. The Edge voice, from Microsoft, is free.</p></div>
+</div>
+<div class="cu-t"><table>
+<tr><th>Step</th><th>Who does it</th><th>What it uses</th><th>Where to change the model</th></tr>
+<tr><td data-l="Step">Install the bot and the engines on the server</td><td data-l="Who does it">⚙️ kit installer</td><td data-l="What it uses">nothing beyond the server rental</td><td data-l="Where to change the model">doesn't use a model</td></tr>
+<tr><td data-l="Step">Write the text for the video</td><td data-l="Who does it">🧠 Codex or Claude, through your subscription</td><td data-l="What it uses">your plan's limit</td><td data-l="Where to change the model"><code>INEMA_CODEX_EXECUTOR</code> or <code>INEMA_CLAUDE_EXECUTOR</code></td></tr>
+<tr><td data-l="Step">Create the promoavatar images</td><td data-l="Who does it">🧠 Codex, through your ChatGPT subscription</td><td data-l="What it uses">your plan's limit</td><td data-l="Where to change the model">your Codex's default model; the code doesn't pick another one</td></tr>
+<tr><td data-l="Step">Generate the talking avatar</td><td data-l="Who does it">🔌 HeyGen</td><td data-l="What it uses">plan credits or prepaid balance</td><td data-l="Where to change the model"><code>HEYGEN_ENGINE</code></td></tr>
+<tr><td data-l="Step">Replace the avatar with an image with narration</td><td data-l="Who does it">🔌 Edge voice, from Microsoft</td><td data-l="What it uses">free</td><td data-l="Where to change the model"><code>AVATAR_IMAGEM_VOZ</code></td></tr>
+<tr><td data-l="Step">Transcribe the speech</td><td data-l="Who does it">🔌 Groq, with your key</td><td data-l="What it uses">may bill by usage</td><td data-l="Where to change the model"><code>WHISPER_GROQ_MODELO</code></td></tr>
+<tr><td data-l="Step">Deliver the video on Telegram</td><td data-l="Who does it">⚙️ bot on your server</td><td data-l="What it uses">nothing</td><td data-l="Where to change the model">doesn't use a model</td></tr>
+</table></div>
+<p class="cu-n">The text models are set in <code>~/.config/inema/modelos.env</code>; avatar, voice, and transcription come disabled, and the <code>/rtex</code>, <code>/r7ex</code>, and <code>/explicavideo</code> commands use HeyGen credits without asking for approval.</p>
+</div></section>
+
+<section id="precisa"><div class="wrap">
   <p class="kicker">Before you install</p>
   <h2>What you need and what the kit doesn't promise</h2>
   <div class="duas">

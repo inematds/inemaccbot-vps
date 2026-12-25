@@ -31,6 +31,14 @@ sistema (systemd), con la **suscripción** de Codex o Claude Code. No hay ningun
 - Un bot **nuevo** de @BotFather. Si usas el mismo token en dos máquinas, se caen las dos.
 - Para el avatar parlante, una suscripción de HeyGen.
 
+## Cuánto cuesta
+
+La guía y el kit son gratuitos. Tú pagas el servidor alquilado y la suscripción a ChatGPT con Codex. El avatar requiere HeyGen y gasta créditos en cada video. La transcripción, usada en casi todos los comandos de video, se cobra por uso en Groq. Consulta los precios en los sitios oficiales.
+
+- **🧠 IA:** Escribe los textos y crea las imágenes de los videos. Gasta el límite de ChatGPT con Codex. Si activas Claude, el texto gasta su límite y la imagen sigue en Codex.
+- **⚙️ Programa, sin IA:** El bot, la cola, los horarios, los efectos de sonido y el montaje se ejecutan en tu servidor, sin tarjeta gráfica y sin gastar IA.
+- **🔌 Servicio externo:** HeyGen gasta créditos del plan o saldo prepago. Groq cobra por uso. ElevenLabs y Fish Audio son voces de pago opcionales. La voz Edge, de Microsoft, es gratis.
+
 ## Qué incluye el kit
 
 Este kit te ayuda a instalar el bot de video de INEMA en un servidor alquilado y a pedir videos por Telegram incluso con tu computadora apagada. Para eso, recibes lo siguiente:
